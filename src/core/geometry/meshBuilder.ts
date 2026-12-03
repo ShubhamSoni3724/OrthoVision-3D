@@ -267,9 +267,10 @@ function mapHoleLocalToWorld(
 }
 
 /**
- * Builds a watertight rectangular block pierced by a circular cylindrical through-hole.
- * Injects exact outer-corner ray angles into the angular discretization so all 4 outer
- * corners are geometrically exact while maintaining a smooth circular bore.
+ * Builds a watertight rectangular block pierced by a through-hole.
+ * Note: The 3D triangle mesh represents the hole bore as a polygonal approximation
+ * (`segments = 64` by default), not a mathematically exact circular cylinder.
+ * Outer-corner ray angles are injected so all 4 outer box corners stay sharp.
  */
 export function buildBoxWithThroughHole(params: {
   length: number;
@@ -387,7 +388,7 @@ export function buildBoxWithThroughHole(params: {
       mapHoleLocalToWorld(out0.x, out0.y, halfW, holeAxis),
     );
 
-    // Inner cylindrical bore wall (normals point inward toward the hole axis)
+    // Inner polygonal bore wall (64-segment approximation by default; normals point inward)
     mesh.addQuad(
       mapHoleLocalToWorld(in1.x, in1.y, -halfW, holeAxis),
       mapHoleLocalToWorld(in0.x, in0.y, -halfW, holeAxis),

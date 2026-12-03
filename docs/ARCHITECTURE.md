@@ -19,7 +19,7 @@
 - **`validators.ts`:** Enforces finite bounds (`1 mm` to `2000 mm`), minimum wall/step clearances (`>= 1 mm`), hole-to-edge clearances across all 3 hole axes, and non-blocking thin-wall warnings (`< 3 mm`).
 - **`meshBuilder.ts`:** Pure TypeScript geometry primitives:
   - `extrudeProfileZ` uses ear-clipping triangulation for simple CCW 2D profiles (`SteppedBlock`, `InclinedWedge`, `LBracket`) extruded symmetrically in Z.
-  - `buildBoxWithThroughHole` builds a watertight rectangular prism with an exact 4-corner-aligned annulus around a cylindrical bore along `front-back`, `top-bottom`, or `left-right`.
+  - `buildBoxWithThroughHole` builds a watertight rectangular prism with a 4-corner-aligned annulus around a **64-segment polygonal approximation** of a through-hole along `front-back`, `top-bottom`, or `left-right` (not a mathematically exact circular surface in the 3D triangle mesh).
 - **`meshCheck.ts`:** `inspectMeshIntegrity` verifies finite vertices, non-degenerate triangles, positive signed volume (outward CCW winding), and closed spatial 2-manifold edge pairing (`0` open boundary half-edges).
 - **`shapes/*.ts` & `index.ts`:** Registers all 4 shapes under `SHAPE_DEFINITIONS` and exposes `buildValidatedShapeGeometry(shapeId, params, unit)`.
 

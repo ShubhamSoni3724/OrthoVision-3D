@@ -3,6 +3,11 @@ import type { ShapeDefinition } from '@/core/types';
 import { buildBoxWithThroughHole } from '../meshBuilder';
 import { hasBlockingErrors, validateHoleBlock } from '../validators';
 
+/**
+ * Block with Through-Hole shape definition.
+ * Its 3D mesh uses a 64-segment polygonal approximation for the through-hole bore
+ * (not a mathematically exact circular surface).
+ */
 export const holeBlockDefinition: ShapeDefinition<'hole-block'> = {
   ...SHAPE_CATALOG['hole-block'],
   validate: validateHoleBlock,

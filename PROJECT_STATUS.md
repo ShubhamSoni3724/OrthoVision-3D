@@ -22,7 +22,7 @@ Awaiting user review and approval before beginning **Milestone 3 — Independent
 
 - **Milestone 2 (Complete):**
   - Implemented millimetre normalization (`src/core/geometry/units.ts`) converting `mm` / `cm` inputs consistently into `mm` before validation and geometry generation.
-  - Implemented pure TypeScript watertight mesh builders (`src/core/geometry/meshBuilder.ts`) using ear-clipping Z-extrusion and corner-exact radial annulus through-hole generation.
+  - Implemented pure TypeScript watertight mesh builders (`src/core/geometry/meshBuilder.ts`) using ear-clipping Z-extrusion and a 4-corner-aligned annulus around a 64-segment polygonal through-hole approximation (not a mathematically exact curved surface in the 3D mesh).
   - Implemented `inspectMeshIntegrity` (`src/core/geometry/meshCheck.ts`) checking finite coordinates, non-degenerate triangles, positive signed volume, and closed spatial 2-manifold edge pairing.
   - Implemented strict parameter and clearance validators (`src/core/geometry/validators.ts`) plus thin-wall warnings.
   - Implemented and registered all 4 `ShapeDefinition` modules (`steppedBlock.ts`, `holeBlock.ts`, `inclinedWedge.ts`, `lBracket.ts`) and `buildValidatedShapeGeometry` (`src/core/geometry/index.ts`).

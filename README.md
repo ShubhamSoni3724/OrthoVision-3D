@@ -15,7 +15,7 @@ An open-source, 100% client-side engineering graphics workbench designed for fir
 ## Supported MVP Shape Families
 
 1. Stepped Block
-2. Rectangular Block with Through-Hole (`front-back`, `top-bottom`, `left-right`)
+2. Rectangular Block with Through-Hole (`front-back`, `top-bottom`, `left-right`; 3D mesh uses a 64-segment polygonal bore approximation)
 3. Inclined Wedge (sharp or flat-top)
 4. L-Bracket
 
