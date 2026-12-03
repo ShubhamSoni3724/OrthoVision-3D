@@ -28,6 +28,7 @@ Awaiting user review and approval before beginning **Milestone 3 — Independent
   - Implemented and registered all 4 `ShapeDefinition` modules (`steppedBlock.ts`, `holeBlock.ts`, `inclinedWedge.ts`, `lBracket.ts`) and `buildValidatedShapeGeometry` (`src/core/geometry/index.ts`).
   - Wired live field-level validation, blocking error guards, and watertight mesh telemetry into `DimensionsStep.tsx` and `InspectStep.tsx`.
   - Added 12 comprehensive unit tests in `src/tests/milestone2-geometry.test.ts` covering valid shapes, analytical volumes, all 3 hole axes, unit normalization, invalid inputs, and boundary clearances.
+  - Updated `README.md` and `docs/ARCHITECTURE.md` to explicitly separate implemented geometry/validation features from upcoming Milestone 3–5 features (3D viewer, 2D projection engine, exports).
 
 ---
 
