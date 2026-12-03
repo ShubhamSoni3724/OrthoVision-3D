@@ -1,0 +1,298 @@
+import type {
+  DrawingSpec,
+  ShapeId,
+  ShapeMetadata,
+  ShapeParamsMap,
+} from '@/core/types';
+
+/**
+ * Authoritative metadata and parameter schemas for the 4 MVP shape families.
+ * Geometry builders and analytical 2D projectors plug into these schemas in Milestones 2–3.
+ */
+export const SHAPE_CATALOG: { [K in ShapeId]: ShapeMetadata<K> } = {
+  'stepped-block': {
+    id: 'stepped-block',
+    name: 'Stepped Block',
+    shortDescription: 'Rectangular base with an upper step cut along its length.',
+    educationalFocus: 'Teaches step-edge alignment between Front, Top, and Side views.',
+    defaultParams: {
+      length: 80,
+      height: 50,
+      depth: 40,
+      stepLength: 35,
+      stepHeight: 20,
+    },
+    fields: [
+      {
+        key: 'length',
+        label: 'Overall Length (L)',
+        description: 'Total horizontal width seen in the Front and Top views.',
+        kind: 'number',
+        unitAware: true,
+        min: 5,
+        step: 1,
+      },
+      {
+        key: 'height',
+        label: 'Overall Height (H)',
+        description: 'Total vertical height seen in the Front and Side views.',
+        kind: 'number',
+        unitAware: true,
+        min: 5,
+        step: 1,
+      },
+      {
+        key: 'depth',
+        label: 'Overall Depth (D)',
+        description: 'Front-to-back thickness seen in the Top and Side views.',
+        kind: 'number',
+        unitAware: true,
+        min: 5,
+        step: 1,
+      },
+      {
+        key: 'stepLength',
+        label: 'Step Length',
+        description: 'Horizontal length of the lower/cut step portion.',
+        kind: 'number',
+        unitAware: true,
+        min: 1,
+        step: 1,
+      },
+      {
+        key: 'stepHeight',
+        label: 'Step Cut Depth',
+        description: 'Vertical height removed from the top to form the step.',
+        kind: 'number',
+        unitAware: true,
+        min: 1,
+        step: 1,
+      },
+    ],
+  },
+  'hole-block': {
+    id: 'hole-block',
+    name: 'Block with Through-Hole',
+    shortDescription: 'Rectangular prism pierced by a cylindrical through-hole.',
+    educationalFocus: 'Teaches circular views, centerlines, and dashed hidden edges.',
+    defaultParams: {
+      length: 80,
+      height: 50,
+      depth: 40,
+      holeDiameter: 20,
+      holeOffsetX: 0,
+      holeOffsetY: 0,
+      holeAxis: 'front-back',
+    },
+    fields: [
+      {
+        key: 'length',
+        label: 'Block Length (L)',
+        description: 'Overall width along the X axis.',
+        kind: 'number',
+        unitAware: true,
+        min: 10,
+        step: 1,
+      },
+      {
+        key: 'height',
+        label: 'Block Height (H)',
+        description: 'Overall height along the Y axis.',
+        kind: 'number',
+        unitAware: true,
+        min: 10,
+        step: 1,
+      },
+      {
+        key: 'depth',
+        label: 'Block Depth (D)',
+        description: 'Overall depth along the Z axis.',
+        kind: 'number',
+        unitAware: true,
+        min: 10,
+        step: 1,
+      },
+      {
+        key: 'holeAxis',
+        label: 'Hole Direction',
+        description: 'Which pair of faces the through-hole passes between.',
+        kind: 'select',
+        options: [
+          { value: 'front-back', label: 'Front to Back (circular in Front view)' },
+          { value: 'top-bottom', label: 'Top to Bottom (circular in Top view)' },
+          { value: 'left-right', label: 'Left to Right (circular in Side view)' },
+        ],
+      },
+      {
+        key: 'holeDiameter',
+        label: 'Hole Diameter (Ø)',
+        description: 'Diameter of the cylindrical through-hole.',
+        kind: 'number',
+        unitAware: true,
+        min: 2,
+        step: 1,
+      },
+      {
+        key: 'holeOffsetX',
+        label: 'Hole Offset U (from center)',
+        description: 'Horizontal offset on the circular face (0 = centered).',
+        kind: 'number',
+        unitAware: true,
+        step: 1,
+      },
+      {
+        key: 'holeOffsetY',
+        label: 'Hole Offset V (from center)',
+        description: 'Vertical offset on the circular face (0 = centered).',
+        kind: 'number',
+        unitAware: true,
+        step: 1,
+      },
+    ],
+  },
+  'inclined-wedge': {
+    id: 'inclined-wedge',
+    name: 'Inclined Wedge',
+    shortDescription: 'Sloped prism with a flat base and optional flat top land.',
+    educationalFocus: 'Teaches true-length vs. foreshortened inclined surfaces.',
+    defaultParams: {
+      baseLength: 80,
+      height: 50,
+      depth: 40,
+      topLength: 25,
+    },
+    fields: [
+      {
+        key: 'baseLength',
+        label: 'Base Length (L)',
+        description: 'Bottom length of the wedge.',
+        kind: 'number',
+        unitAware: true,
+        min: 10,
+        step: 1,
+      },
+      {
+        key: 'height',
+        label: 'Height (H)',
+        description: 'Vertical height from base to top edge.',
+        kind: 'number',
+        unitAware: true,
+        min: 5,
+        step: 1,
+      },
+      {
+        key: 'depth',
+        label: 'Depth (D)',
+        description: 'Front-to-back extrusion width.',
+        kind: 'number',
+        unitAware: true,
+        min: 5,
+        step: 1,
+      },
+      {
+        key: 'topLength',
+        label: 'Top Flat Length',
+        description: 'Width of the flat top face (0 creates a sharp wedge edge).',
+        kind: 'number',
+        unitAware: true,
+        min: 0,
+        step: 1,
+      },
+    ],
+  },
+  'l-bracket': {
+    id: 'l-bracket',
+    name: 'L-Bracket',
+    shortDescription: 'Structural L-shaped block with base flange and upright leg.',
+    educationalFocus: 'Teaches hidden inner-corner lines across orthographic views.',
+    defaultParams: {
+      baseLength: 80,
+      baseThickness: 18,
+      uprightHeight: 60,
+      uprightThickness: 20,
+      depth: 45,
+    },
+    fields: [
+      {
+        key: 'baseLength',
+        label: 'Base Length (L)',
+        description: 'Total horizontal length of the base leg.',
+        kind: 'number',
+        unitAware: true,
+        min: 10,
+        step: 1,
+      },
+      {
+        key: 'baseThickness',
+        label: 'Base Thickness',
+        description: 'Vertical thickness of the horizontal base.',
+        kind: 'number',
+        unitAware: true,
+        min: 2,
+        step: 1,
+      },
+      {
+        key: 'uprightHeight',
+        label: 'Total Height (H)',
+        description: 'Total vertical height from bottom to top of upright leg.',
+        kind: 'number',
+        unitAware: true,
+        min: 10,
+        step: 1,
+      },
+      {
+        key: 'uprightThickness',
+        label: 'Upright Thickness',
+        description: 'Horizontal thickness of the vertical upright leg.',
+        kind: 'number',
+        unitAware: true,
+        min: 2,
+        step: 1,
+      },
+      {
+        key: 'depth',
+        label: 'Depth (D)',
+        description: 'Front-to-back width of the bracket.',
+        kind: 'number',
+        unitAware: true,
+        min: 5,
+        step: 1,
+      },
+    ],
+  },
+};
+
+export const SHAPE_LIST: ShapeMetadata[] = [
+  SHAPE_CATALOG['stepped-block'],
+  SHAPE_CATALOG['hole-block'],
+  SHAPE_CATALOG['inclined-wedge'],
+  SHAPE_CATALOG['l-bracket'],
+];
+
+export function createDefaultParamsByShape(): ShapeParamsMap {
+  return {
+    'stepped-block': { ...SHAPE_CATALOG['stepped-block'].defaultParams },
+    'hole-block': { ...SHAPE_CATALOG['hole-block'].defaultParams },
+    'inclined-wedge': { ...SHAPE_CATALOG['inclined-wedge'].defaultParams },
+    'l-bracket': { ...SHAPE_CATALOG['l-bracket'].defaultParams },
+  };
+}
+
+/** Creates a fresh project specification defaulting to First-Angle Projection. */
+export function createDefaultDrawingSpec(): DrawingSpec {
+  return {
+    projectTitle: 'Engineering Graphics Practice 01',
+    studentName: '',
+    unit: 'mm',
+    projectionStandard: 'first-angle',
+    shapeId: 'stepped-block',
+    paramsByShape: createDefaultParamsByShape(),
+    referenceDrawing: {
+      dataUrl: null,
+      fileName: null,
+      rotationDeg: 0,
+      crops: {},
+    },
+    parametersConfirmed: false,
+  };
+}
