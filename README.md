@@ -2,12 +2,12 @@
 
 An open-source, 100% client-side engineering graphics workbench designed for first-year engineering students.
 
-> **Current Status:** **Milestone 1 Complete** (Project Scaffold & Core Contracts).  
-> Interactive 3D rendering, watertight geometry builders, independent 2D projection sheets, and exports are scheduled for upcoming milestones.
+> **Current Status:** **Milestone 2 Complete** (4-Shape Geometry Engine & Validation Suite).  
+> Independent 2D projection sheets, interactive 3D WebGL viewport, image organizer, and exports are scheduled for Milestones 3–5.
 
 ## Design Goals & Accuracy Boundary
 
-- **Deterministic Geometry from Confirmed Parameters:** Once you choose a supported shape family and confirm its dimensions, the 3D solid and orthographic projections are computed deterministically.
+- **Deterministic Geometry from Confirmed Parameters:** Once you choose a supported shape family and confirm its dimensions, the 3D solid (normalized in millimetres) and upcoming orthographic projections are computed deterministically.
 - **Honest Interpretation Scope:** OrthoVision 3D uses a guided workflow rather than claiming automatic 100% interpretation of arbitrary hand-drawn sketches.
 - **2D Projections Independent of 3D:** Technical orthographic views (visible, dashed hidden edges, and centerlines) are generated directly from shape definitions, not WebGL triangle buffers.
 - **First-Angle Projection Default:** Follows First-Angle projection by default, with Third-Angle projection available as an option.
@@ -15,8 +15,8 @@ An open-source, 100% client-side engineering graphics workbench designed for fir
 ## Supported MVP Shape Families
 
 1. Stepped Block
-2. Rectangular Block with Through-Hole
-3. Inclined Wedge
+2. Rectangular Block with Through-Hole (`front-back`, `top-bottom`, `left-right`)
+3. Inclined Wedge (sharp or flat-top)
 4. L-Bracket
 
 ## Local Development
