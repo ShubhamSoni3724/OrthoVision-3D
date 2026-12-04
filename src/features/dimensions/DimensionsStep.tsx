@@ -5,6 +5,7 @@ import {
 } from '@/core/geometry';
 import { SHAPE_CATALOG } from '@/core/shapes';
 import type { ShapeParamsMap, Unit, ValidationIssue } from '@/core/types';
+import { ReferenceStrip } from '@/features/reference/ReferenceStrip';
 import { useProjectStore } from '@/store/useProjectStore';
 
 export function DimensionsStep() {
@@ -36,6 +37,8 @@ export function DimensionsStep() {
 
   return (
     <section className="space-y-5">
+      <ReferenceStrip />
+
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white">

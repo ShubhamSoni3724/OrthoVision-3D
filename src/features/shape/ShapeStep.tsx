@@ -1,6 +1,7 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { SHAPE_LIST } from '@/core/shapes';
 import type { ProjectionStandard } from '@/core/types';
+import { ReferenceDrawingPanel } from '@/features/reference/ReferenceDrawingPanel';
 import { useProjectStore } from '@/store/useProjectStore';
 
 export function ShapeStep() {
@@ -25,6 +26,8 @@ export function ShapeStep() {
 
   return (
     <section className="space-y-6">
+      <ReferenceDrawingPanel />
+
       <div>
         <h2 className="text-lg font-semibold text-white">Choose a Parametric Shape Family</h2>
         <p className="mt-1 text-sm text-slate-400">

@@ -14,7 +14,11 @@ export interface ReferenceCropBox {
 export interface ReferenceDrawing {
   dataUrl: string | null;
   fileName: string | null;
+  width: number | null;
+  height: number | null;
   rotationDeg: 0 | 90 | 180 | 270;
+  contrastPercent: number;
+  grayscale: boolean;
   crops: Partial<Record<ViewType, ReferenceCropBox>>;
 }
 

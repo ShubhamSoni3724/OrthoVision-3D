@@ -290,7 +290,11 @@ export function createDefaultDrawingSpec(): DrawingSpec {
     referenceDrawing: {
       dataUrl: null,
       fileName: null,
+      width: null,
+      height: null,
       rotationDeg: 0,
+      contrastPercent: 100,
+      grayscale: false,
       crops: {},
     },
     parametersConfirmed: false,

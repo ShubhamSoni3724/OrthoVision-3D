@@ -79,12 +79,12 @@ export class ViewportController {
       metalness: 0.08,
       wireframe: options.wireframe ?? false,
       polygonOffset: true,
-      polygonOffsetFactor: 2,
-      polygonOffsetUnits: 2,
+      polygonOffsetFactor: 3,
+      polygonOffsetUnits: 8,
     });
 
     this.edgeMaterial = new THREE.LineBasicMaterial({
-      color: '#0f172a',
+      color: '#020617',
     });
 
     this.axesGroup = new THREE.Group();

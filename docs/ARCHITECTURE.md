@@ -43,8 +43,8 @@
 - **Milestone 1 (Complete):** Project scaffold, core TypeScript contracts, 4-shape metadata catalog, Zustand store, ESLint architectural boundaries, and mobile-first 4-step shell.
 - **Milestone 2 (Complete):** 4-shape parametric watertight geometry engine (`mm` normalized), validation rules, mesh integrity checker, live validation UI, and unit tests.
 - **Milestone 3 (Complete):** Independent analytical 2D projection engine (visible, hidden, centerlines, First-Angle default & Third-Angle option), SVG preview, and coordinate-verified unit tests.
-- **Milestone 4 (In Progress — Stage 1 Complete):**
+- **Milestone 4 (In Progress — Stages 1 & 2 Complete):**
   - *Stage 1 (Complete):* Three.js interactive 3D viewport (`src/viewer/`) synchronized with validated shape parameters.
-  - *Stage 2 (Next):* Guided drawing upload (PNG/JPEG), preview, cropping, and view organization.
-  - *Stage 3:* Built-in sample engineering drawings for all 4 shapes.
+  - *Stage 2 (Complete):* Client-side PNG/JPEG drawing input (`src/core/image/`, `src/features/reference/`), validation, downscaling, rotation, contrast/grayscale controls, and Front/Top/Side crop assignment.
+  - *Stage 3 (Next):* Built-in sample engineering drawings for all 4 shapes.
 - **Milestone 5:** Unified 2D & combined 2D+3D sheets, PNG/PDF/STL exports, PWA offline support, and contributor docs.
