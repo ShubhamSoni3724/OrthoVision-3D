@@ -59,6 +59,7 @@ Awaiting user review and approval before beginning **Milestone 4 — Interactive
 - Tests & Docs:
   - `src/tests/milestone3-projection.test.ts`
   - `docs/ARCHITECTURE.md`
+  - `docs/previews/projection_previews.md` (and 8 PNG previews for visual review)
   - `README.md`
   - `PROJECT_STATUS.md`
 
