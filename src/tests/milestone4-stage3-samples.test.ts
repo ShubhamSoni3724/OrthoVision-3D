@@ -1,8 +1,15 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { buildValidatedShapeGeometry, inspectMeshIntegrity } from '@/core/geometry';
-import { generateProjectionSheet } from '@/core/projection';
+import { computeSvgSheetMetrics, generateProjectionSheet } from '@/core/projection';
 import { getSampleDrawingById, SAMPLE_DRAWINGS } from '@/core/samples';
+import type { ReferenceCropBox } from '@/core/types';
 import { useProjectStore } from '@/store/useProjectStore';
+
+function boxesOverlap(a: ReferenceCropBox, b: ReferenceCropBox): boolean {
+  const noHorizontalOverlap = a.x + a.width <= b.x || b.x + b.width <= a.x;
+  const noVerticalOverlap = a.y + a.height <= b.y || b.y + b.height <= a.y;
+  return !(noHorizontalOverlap || noVerticalOverlap);
+}
 
 describe('Milestone 4 Stage 3 — Built-in Sample Drawings Catalog', () => {
   it('provides one First-Angle mm sample drawing for each of the 4 MVP shape families', () => {
@@ -26,7 +33,7 @@ describe('Milestone 4 Stage 3 — Built-in Sample Drawings Catalog', () => {
     }
   });
 
-  it('positions First-Angle sample crop regions accurately around Front, Top, and Side views', () => {
+  it('positions First-Angle sample crop regions cleanly around views, dimensions, and titles without overlap', () => {
     for (const sample of SAMPLE_DRAWINGS) {
       const { front, top, side } = sample.crops;
 
@@ -41,6 +48,62 @@ describe('Milestone 4 Stage 3 — Built-in Sample Drawings Catalog', () => {
       expect(front.y).toBeLessThan(top.y);
       expect(side.y).toBeLessThan(top.y);
       expect(front.x).toBeLessThan(side.x);
+
+      // Zero pairwise overlap between Front, Top, and Side crop boxes
+      expect(boxesOverlap(front, top)).toBe(false);
+      expect(boxesOverlap(front, side)).toBe(false);
+      expect(boxesOverlap(top, side)).toBe(false);
+
+      // Verify mm-level clearance around outer dimension labels and view titles
+      const proj = generateProjectionSheet(sample.shapeId, sample.params as never, {
+        unit: sample.unit,
+        standard: sample.projectionStandard,
+      });
+      expect(proj.ok).toBe(true);
+      if (!proj.ok) continue;
+
+      const metrics = computeSvgSheetMetrics(proj.sheet, proj.layout, true);
+
+      for (const placement of proj.layout.placements) {
+        const view = proj.sheet.views[placement.view];
+        const crop = sample.crops[placement.view];
+
+        const cropLeftMm = crop.x * metrics.svgWidth;
+        const cropRightMm = (crop.x + crop.width) * metrics.svgWidth;
+        const cropTopMm = crop.y * metrics.svgHeight;
+        const cropBottomMm = (crop.y + crop.height) * metrics.svgHeight;
+
+        // Encloses view geometry + title baseline (viewHeight + 21) with >= 3 mm bottom margin
+        expect(cropLeftMm).toBeLessThan(placement.x - 5);
+        expect(cropRightMm).toBeGreaterThan(placement.x + view.width + 5);
+        expect(cropTopMm).toBeLessThan(placement.y - 5);
+        expect(cropBottomMm).toBeGreaterThanOrEqual(
+          placement.y + view.height + metrics.titleOffsetY + 3,
+        );
+
+        // Verify clearance beyond every dimension annotation in this view
+        for (const dim of view.dimensions) {
+          const isHoriz = Math.abs(dim.start.y - dim.end.y) < 1e-4;
+          if (isHoriz) {
+            const dimSvgY = placement.y + (view.height - dim.start.y) - dim.offset;
+            if (dim.offset > 0) {
+              // Top dimension text extends ~4.9 mm above dimension line
+              expect(cropTopMm).toBeLessThanOrEqual(dimSvgY - 6);
+            } else {
+              // Bottom dimension text sits ~3.8 mm below dimension line
+              expect(cropBottomMm).toBeGreaterThan(dimSvgY + 5);
+            }
+          } else {
+            const dimSvgX = placement.x + dim.start.x + dim.offset;
+            // Side dimension text extends ~12 mm past the dimension line
+            if (dim.offset < 0) {
+              expect(cropLeftMm).toBeLessThanOrEqual(dimSvgX - 14);
+            } else {
+              expect(cropRightMm).toBeGreaterThanOrEqual(dimSvgX + 13.5);
+            }
+          }
+        }
+      }
     }
   });
 

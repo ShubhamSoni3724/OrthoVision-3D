@@ -22,10 +22,10 @@ Awaiting user review and approval of **Milestone 4 (Stage 3)** before beginning 
 - **Milestone 4 — Stage 2 (Complete):** Client-side PNG/JPEG drawing input (`src/core/image/`, `src/features/reference/`), validation, downscaling, rotation, contrast/grayscale controls, drag-to-crop view assignment, Step 2 reference strip, Front edge contrast polish, and 8 unit tests.
 - **Milestone 4 — Stage 3 (Complete):**
   - Added optional `pixelScale` attribute option to `renderProjectionSheetSvg` (`src/core/projection/svgRenderer.ts`) so standalone sample SVG data URLs decode at exact pixel sizes on HTML5 Canvas.
-  - Built `src/core/samples/catalog.ts` and `index.ts` containing deterministic First-Angle `mm` sample drawings for all 4 MVP shapes (`Stepped Guide Block`, `Bored Mounting Block`, `Tapered Wedge Block`, `Structural L-Bracket`) with aligned `Front`, `Top`, and `Side` crop regions.
+  - Built `src/core/samples/catalog.ts` and `index.ts` containing deterministic First-Angle `mm` sample drawings for all 4 MVP shapes (`Stepped Guide Block`, `Bored Mounting Block`, `Tapered Wedge Block`, `Structural L-Bracket`) with per-view padded `Front`, `Top`, and `Side` crop regions clearing all dimension labels and view titles without overlap.
   - Added `loadSampleDrawing` and `activeSampleId` tracking to `src/store/useProjectStore.ts`.
   - Built `src/features/samples/SampleGalleryPanel.tsx` and integrated it into `src/features/shape/ShapeStep.tsx` with live drawing thumbnails, `mm` summaries, confirmation banner, and direct step shortcuts.
-  - Added 5 unit tests in `src/tests/milestone4-stage3-samples.test.ts` verifying all 4 samples, First-Angle crop coordinates, store loading, watertight 3D mesh generation, and analytical 2D projections.
+  - Added 5 unit tests in `src/tests/milestone4-stage3-samples.test.ts` verifying all 4 samples, First-Angle crop coordinates, non-overlap & label clearance bounds, store loading, watertight 3D mesh generation, and analytical 2D projections.
   - Visually inspected all 4 samples across Sample Gallery, Reference Organizer, 3D Viewer, 2D Projections, and mobile (`390×844`) viewports with zero console errors.
 
 ---

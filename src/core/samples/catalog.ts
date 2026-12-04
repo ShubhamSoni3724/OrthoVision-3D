@@ -39,6 +39,19 @@ export interface SampleDrawingDefinition<K extends ShapeId = ShapeId> {
 
 const SAMPLE_PIXEL_SCALE = 6;
 
+/**
+ * Per-view crop margins (mm) tuned to enclose each view's geometry, outer dimension labels,
+ * and view title with comfortable clearance while preventing overlap across the 44 mm viewGap.
+ */
+const VIEW_CROP_PADDING_MM: Record<
+  ViewType,
+  { left: number; right: number; top: number; bottom: number }
+> = {
+  front: { left: 25, right: 24, top: 16, bottom: 24.5 },
+  top: { left: 8, right: 25, top: 10, bottom: 25 },
+  side: { left: 8, right: 25, top: 16, bottom: 24.5 },
+};
+
 function buildSampleEntry<K extends ShapeId>(config: {
   id: SampleDrawingId;
   title: string;
@@ -75,16 +88,13 @@ function buildSampleEntry<K extends ShapeId>(config: {
   const crops = {} as Record<ViewType, ReferenceCropBox>;
   for (const placement of projection.layout.placements) {
     const view = projection.sheet.views[placement.view];
-    const padLeft = 18;
-    const padRight = 18;
-    const padTop = 14;
-    const padBottom = 22;
+    const pad = VIEW_CROP_PADDING_MM[placement.view];
 
     crops[placement.view] = clampCropBox({
-      x: (placement.x - padLeft) / metrics.svgWidth,
-      y: (placement.y - padTop) / metrics.svgHeight,
-      width: (view.width + padLeft + padRight) / metrics.svgWidth,
-      height: (view.height + padTop + padBottom) / metrics.svgHeight,
+      x: (placement.x - pad.left) / metrics.svgWidth,
+      y: (placement.y - pad.top) / metrics.svgHeight,
+      width: (view.width + pad.left + pad.right) / metrics.svgWidth,
+      height: (view.height + pad.top + pad.bottom) / metrics.svgHeight,
     });
   }
 
