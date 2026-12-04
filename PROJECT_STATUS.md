@@ -1,6 +1,6 @@
 # OrthoVision 3D — Project Status
 
-**Last Updated:** 2026-12-03  
+**Last Updated:** 2026-12-04  
 **Repository:** https://github.com/ShubhamSoni3724/OrthoVision-3D  
 **Branch:** `main`  
 
@@ -8,8 +8,8 @@
 
 ## Current Milestone
 
-**Milestone 2 — 4-Shape Geometry Engine & Validation Suite (Complete)**  
-Awaiting user review and approval before beginning **Milestone 3 — Independent 2D Projection Engine**.
+**Milestone 3 — Independent 2D Projection Engine (Complete)**  
+Awaiting user review and approval before beginning **Milestone 4 — Interactive 3D Viewer & Guided Reference Image Organizer**.
 
 ---
 
@@ -21,42 +21,43 @@ Awaiting user review and approval before beginning **Milestone 3 — Independent
   - Published repository to GitHub (`ShubhamSoni3724/OrthoVision-3D`).
 
 - **Milestone 2 (Complete):**
-  - Implemented millimetre normalization (`src/core/geometry/units.ts`) converting `mm` / `cm` inputs consistently into `mm` before validation and geometry generation.
-  - Implemented pure TypeScript watertight mesh builders (`src/core/geometry/meshBuilder.ts`) using ear-clipping Z-extrusion and a 4-corner-aligned annulus around a 64-segment polygonal through-hole approximation (not a mathematically exact curved surface in the 3D mesh).
-  - Implemented `inspectMeshIntegrity` (`src/core/geometry/meshCheck.ts`) checking finite coordinates, non-degenerate triangles, positive signed volume, and closed spatial 2-manifold edge pairing.
-  - Implemented strict parameter and clearance validators (`src/core/geometry/validators.ts`) plus thin-wall warnings.
-  - Implemented and registered all 4 `ShapeDefinition` modules (`steppedBlock.ts`, `holeBlock.ts`, `inclinedWedge.ts`, `lBracket.ts`) and `buildValidatedShapeGeometry` (`src/core/geometry/index.ts`).
-  - Wired live field-level validation, blocking error guards, and watertight mesh telemetry into `DimensionsStep.tsx` and `InspectStep.tsx`.
-  - Added 12 comprehensive unit tests in `src/tests/milestone2-geometry.test.ts` covering valid shapes, analytical volumes, all 3 hole axes, unit normalization, invalid inputs, and boundary clearances.
-  - Updated `README.md` and `docs/ARCHITECTURE.md` to explicitly separate implemented geometry/validation features from upcoming Milestone 3–5 features (3D viewer, 2D projection engine, exports).
+  - Implemented millimetre normalization (`src/core/geometry/units.ts`), watertight 4-shape parametric mesh builders (`src/core/geometry/meshBuilder.ts` with 64-segment polygonal through-hole approximation), `inspectMeshIntegrity`, dimension/clearance validators, live validation UI, and 12 unit tests.
+
+- **Milestone 3 (Complete):**
+  - Implemented collinear edge merging, duplicate removal, and hidden-over-visible interval clipping (`src/core/projection/dedupe.ts`).
+  - Implemented aligned First-Angle (default) and Third-Angle view placement (`src/core/projection/layout.ts`).
+  - Implemented analytical 2D orthographic view projectors for all 4 MVP shapes (`src/core/projection/shapes/*.ts`) generating `visible`, `hidden` (dashed), `centerline`, `Circle2D`, and millimetre dimension annotations directly from underlying shape definitions—completely independent of React and Three.js.
+  - Implemented standalone pure-TS SVG sheet renderer with ISO 5456-2 projection symbols (`src/core/projection/svgRenderer.ts`).
+  - Built reusable React SVG preview (`src/features/projections/ProjectionSheetSvg.tsx`) and live interactive projection controls in `src/features/projections/ProjectionsStep.tsx`.
+  - Added 10 coordinate-verified unit tests in `src/tests/milestone3-projection.test.ts` covering all 4 shapes, all 3 views, all 3 hole axes, First-Angle vs. Third-Angle visibility & layout, overlapping edge clipping, `cm -> mm` normalization, invalid dimension handling, and SVG output.
+  - Updated `docs/ARCHITECTURE.md`, `README.md`, and `PROJECT_STATUS.md`.
 
 ---
 
 ## Incomplete Tasks
 
-- **Milestone 3:** Independent analytical 2D projection engine (`src/core/projection/`) supporting visible edges, dashed hidden lines, centerlines, First-Angle (default) & Third-Angle layouts, plus projection consistency tests.
 - **Milestone 4:** Three.js interactive 3D viewport (`src/viewer/`), guided image upload/crop organizer, and built-in sample orthographic drawings.
-- **Milestone 5:** Unified 2D & combined 2D+3D SVG sheets, PNG/PDF/STL exports + export validity tests, offline PWA configuration, screenshots, and `CONTRIBUTING.md`.
+- **Milestone 5:** Unified 2D title-block sheet & combined 2D+3D presentation sheet, PNG/PDF/STL exports + export validity tests, offline PWA configuration, screenshots, and `CONTRIBUTING.md`.
 
 ---
 
-## Files Modified / Created (Milestone 2)
+## Files Modified / Created (Milestone 3)
 
-- Geometry Core (`src/core/geometry/`):
-  - `units.ts`
-  - `meshBuilder.ts`
-  - `meshCheck.ts`
-  - `validators.ts`
+- Projection Core (`src/core/projection/`):
+  - `dedupe.ts`
+  - `helpers.ts`
+  - `layout.ts`
+  - `svgRenderer.ts`
   - `shapes/steppedBlock.ts`
   - `shapes/holeBlock.ts`
   - `shapes/inclinedWedge.ts`
   - `shapes/lBracket.ts`
   - `index.ts`
 - UI Integration:
-  - `src/features/dimensions/DimensionsStep.tsx`
-  - `src/features/inspect/InspectStep.tsx`
+  - `src/features/projections/ProjectionSheetSvg.tsx`
+  - `src/features/projections/ProjectionsStep.tsx`
 - Tests & Docs:
-  - `src/tests/milestone2-geometry.test.ts`
+  - `src/tests/milestone3-projection.test.ts`
   - `docs/ARCHITECTURE.md`
   - `README.md`
   - `PROJECT_STATUS.md`
@@ -67,23 +68,23 @@ Awaiting user review and approval before beginning **Milestone 3 — Independent
 
 - `npm run typecheck` (`tsc -b --noEmit`) — Passed (`EXIT: 0`)
 - `npm run lint` (`eslint .`) — Passed (`EXIT: 0`)
-- `npm run test` (`vitest run`) — Passed (`2` files, `19` tests total: `7` in `milestone1-contracts.test.ts`, `12` in `milestone2-geometry.test.ts`)
+- `npm run test` (`vitest run`) — Passed (`3` files, `29` tests total: `7` in `milestone1-contracts.test.ts`, `12` in `milestone2-geometry.test.ts`, `10` in `milestone3-projection.test.ts`)
 - `npm run build` (`tsc -b && vite build`) — Passed (`EXIT: 0`)
 
 ---
 
 ## Exact Next Steps
 
-1. Wait for user review and approval of **Milestone 2**.
-2. Begin **Milestone 3 — Independent 2D Projection Engine**:
-   - Build analytical 2D orthographic view generators (`front`, `top`, `side`) in `src/core/projection/` reading directly from the 4 shape definitions (never from Three.js).
-   - Support visible lines, dashed hidden lines, and centerlines (especially for through-holes, steps, and L-bracket inner corners).
-   - Implement First-Angle (default) and Third-Angle placement + projection symbols.
-   - Add projection consistency unit tests and update `ProjectionsStep.tsx` to preview live 2D projections.
+1. Wait for user review and approval of **Milestone 3**.
+2. Begin **Milestone 4 — Interactive 3D Viewer & Guided Image Organizer**:
+   - Install `three` and `@types/three`, build `src/viewer/ViewportController.ts` consuming `IndexedMeshData` with OrbitControls, edge outlines, and Iso/Front/Top/Side camera presets.
+   - Update `InspectStep.tsx` with the live interactive 3D canvas.
+   - Add guided reference drawing upload/camera capture, rotate/contrast cleanup, Front/Top/Side crop boxes, and 3–4 built-in sample orthographic drawings.
 
 ---
 
-## Known Bugs or Issues
+## Known Bugs or Limitations
 
-- None in Milestone 2.
-- Note: Interactive 3D WebGL orbit rendering (`InspectStep.tsx`) is scheduled for Milestone 4, and 2D projection rendering/exports (`ProjectionsStep.tsx`) are scheduled for Milestones 3 & 5.
+- Interactive 3D WebGL orbit rendering (`InspectStep.tsx`) is scheduled for Milestone 4.
+- Full engineering title blocks, combined 2D+3D presentation sheets, and PNG/PDF/STL file exports are scheduled for Milestone 5.
+- Dimension annotations currently render outer/key feature lengths without collision avoidance if extreme custom aspect ratios are chosen; full sheet formatting will be refined in Milestone 5.
