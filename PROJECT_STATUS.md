@@ -50,6 +50,7 @@ Awaiting user review and approval of **Milestone 4 (Stage 3)** before beginning 
 - Tests & Docs:
   - `src/tests/milestone4-stage3-samples.test.ts`
   - `docs/ARCHITECTURE.md`
+  - `docs/previews/sample_previews.md` (and 4 corrected sample PNG previews: `sample-stepped-block.png`, `sample-hole-block.png`, `sample-inclined-wedge.png`, `sample-l-bracket.png`)
   - `README.md`
   - `PROJECT_STATUS.md`
 
