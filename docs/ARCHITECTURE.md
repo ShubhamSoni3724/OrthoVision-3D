@@ -32,10 +32,19 @@
 - **`layout.ts`:** Computes aligned 2D view coordinates (`front.x === top.x`, `front.y === side.y`) for both First-Angle (default) and Third-Angle grids.
 - **`svgRenderer.ts`:** Pure TypeScript standalone SVG generator with ISO 5456-2 First-Angle/Third-Angle projection symbols, alignment guides, and dimension annotations.
 
+## Interactive 3D Viewer (`src/viewer/`)
+
+- **`meshAdapter.ts`:** Converts pure TypeScript `IndexedMeshData` (`mm`) into Three.js `BufferGeometry` + `EdgesGeometry` (25° threshold so sharp corners and circular hole rims stay crisp while smooth 64-segment internal bore seams are suppressed), and computes scaled camera poses (`iso`, `front`, `top`, `side-left`, `side-right`).
+- **`ViewportController.ts`:** Manages the Three.js `WebGLRenderer`, studio lighting, `OrbitControls` (orbit/zoom/pan), grid/axis helpers, `ResizeObserver`, and GPU resource disposal cleanly outside React.
+- **`ThreeViewport.tsx`:** Responsive React canvas wrapper with camera preset buttons, `Edges` / `Wireframe` / `Grid` toggles, and WebGL error fallback.
+
 ## Current Milestone Status
 
 - **Milestone 1 (Complete):** Project scaffold, core TypeScript contracts, 4-shape metadata catalog, Zustand store, ESLint architectural boundaries, and mobile-first 4-step shell.
 - **Milestone 2 (Complete):** 4-shape parametric watertight geometry engine (`mm` normalized), validation rules, mesh integrity checker, live validation UI, and unit tests.
 - **Milestone 3 (Complete):** Independent analytical 2D projection engine (visible, hidden, centerlines, First-Angle default & Third-Angle option), SVG preview, and coordinate-verified unit tests.
-- **Milestone 4 (Next):** Three.js interactive 3D inspector + guided reference image crop organizer + built-in sample drawings.
+- **Milestone 4 (In Progress — Stage 1 Complete):**
+  - *Stage 1 (Complete):* Three.js interactive 3D viewport (`src/viewer/`) synchronized with validated shape parameters.
+  - *Stage 2 (Next):* Guided drawing upload (PNG/JPEG), preview, cropping, and view organization.
+  - *Stage 3:* Built-in sample engineering drawings for all 4 shapes.
 - **Milestone 5:** Unified 2D & combined 2D+3D sheets, PNG/PDF/STL exports, PWA offline support, and contributor docs.

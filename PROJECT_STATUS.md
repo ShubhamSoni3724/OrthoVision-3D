@@ -8,58 +8,48 @@
 
 ## Current Milestone
 
-**Milestone 3 — Independent 2D Projection Engine (Complete)**  
-Awaiting user review and approval before beginning **Milestone 4 — Interactive 3D Viewer & Guided Reference Image Organizer**.
+**Milestone 4 — Interactive 3D Viewer & Drawing Input Workflow (In Progress — Stage 1 Complete)**  
+Awaiting user review and approval of **Stage 1 (Interactive 3D Viewer)** before starting **Stage 2 (Drawing Input Workflow)**.
 
 ---
 
 ## Completed Tasks
 
-- **Milestone 1 (Complete):**
-  - Scaffolded Vite + React 19 + TypeScript + Tailwind CSS v4 + Vitest + ESLint + Prettier project inside `orthovision-3d/`.
-  - Defined core TypeScript contracts (`src/core/types/`), shape metadata (`src/core/shapes/metadata.ts`), persistent Zustand store, and mobile-first 4-step shell.
-  - Published repository to GitHub (`ShubhamSoni3724/OrthoVision-3D`).
-
-- **Milestone 2 (Complete):**
-  - Implemented millimetre normalization (`src/core/geometry/units.ts`), watertight 4-shape parametric mesh builders (`src/core/geometry/meshBuilder.ts` with 64-segment polygonal through-hole approximation), `inspectMeshIntegrity`, dimension/clearance validators, live validation UI, and 12 unit tests.
-
-- **Milestone 3 (Complete):**
-  - Implemented collinear edge merging, duplicate removal, and hidden-over-visible interval clipping (`src/core/projection/dedupe.ts`).
-  - Implemented aligned First-Angle (default) and Third-Angle view placement (`src/core/projection/layout.ts`).
-  - Implemented analytical 2D orthographic view projectors for all 4 MVP shapes (`src/core/projection/shapes/*.ts`) generating `visible`, `hidden` (dashed), `centerline`, `Circle2D`, and millimetre dimension annotations directly from underlying shape definitions—completely independent of React and Three.js.
-  - Implemented standalone pure-TS SVG sheet renderer with ISO 5456-2 projection symbols (`src/core/projection/svgRenderer.ts`) and shared layout metrics (`computeSvgSheetMetrics`) preventing dimension-to-title overlap, cross-row collision, and viewBox clipping across both First-Angle and Third-Angle standards.
-  - Built reusable React SVG preview (`src/features/projections/ProjectionSheetSvg.tsx`) and live interactive projection controls in `src/features/projections/ProjectionsStep.tsx`.
-  - Added 12 coordinate-verified and SVG layout regression tests in `src/tests/milestone3-projection.test.ts` covering all 4 shapes, all 3 views, all 3 hole axes, First-Angle vs. Third-Angle visibility & layout, overlapping edge clipping, `cm -> mm` normalization, invalid dimension handling, and label/viewBox containment.
-  - Updated `docs/ARCHITECTURE.md`, `README.md`, and `PROJECT_STATUS.md`.
+- **Milestone 1 (Complete):** Project scaffold, core contracts, Zustand store, ESLint isolation rules, and mobile-first 4-step shell.
+- **Milestone 2 (Complete):** Millimetre normalization, 4-shape watertight mesh builders (64-segment polygonal through-hole approximation), `inspectMeshIntegrity`, validators, and 12 unit tests.
+- **Milestone 3 (Complete):** Independent analytical 2D projection engine (`visible`, `hidden`, `centerline`, First-Angle default & Third-Angle option), SVG renderer/preview, overlap regression tests, and visual previews (`docs/previews/`).
+- **Milestone 4 — Stage 1 (Complete):**
+  - Installed `three` and `@types/three` without React-reconciler wrapper bloat.
+  - Implemented `src/viewer/meshAdapter.ts` converting `IndexedMeshData` (`mm`) to `THREE.BufferGeometry` and `EdgesGeometry` (25° threshold) plus scaled camera presets (`iso`, `front`, `top`, `side-left`, `side-right`).
+  - Implemented `src/viewer/ViewportController.ts` managing Three.js `WebGLRenderer`, studio lighting, `OrbitControls` (orbit/zoom/pan), grid/axis helpers, `ResizeObserver`, and GPU disposal.
+  - Implemented `src/viewer/ThreeViewport.tsx` and integrated it into `src/features/inspect/InspectStep.tsx` with camera preset buttons, `Edges` / `Wireframe` / `Grid` / `Reset` controls, and live validated geometry synchronization.
+  - Added 4 unit tests in `src/tests/milestone4-stage1-viewer.test.ts`.
+  - Visually inspected live WebGL renders across desktop and mobile (`390×844`) viewports and polished step scroll reset, axis placement, camera framing, and mobile caption placement.
 
 ---
 
 ## Incomplete Tasks
 
-- **Milestone 4:** Three.js interactive 3D viewport (`src/viewer/`), guided image upload/crop organizer, and built-in sample orthographic drawings.
+- **Milestone 4 — Stage 2:** Drawing input workflow (PNG/JPEG upload, preview, cropping, and Front/Top/Side reference view organization).
+- **Milestone 4 — Stage 3:** Built-in sample engineering drawings for all 4 supported shape families.
 - **Milestone 5:** Unified 2D title-block sheet & combined 2D+3D presentation sheet, PNG/PDF/STL exports + export validity tests, offline PWA configuration, screenshots, and `CONTRIBUTING.md`.
 
 ---
 
-## Files Modified / Created (Milestone 3)
+## Files Modified / Created (Milestone 4 — Stage 1)
 
-- Projection Core (`src/core/projection/`):
-  - `dedupe.ts`
-  - `helpers.ts`
-  - `layout.ts`
-  - `svgRenderer.ts`
-  - `shapes/steppedBlock.ts`
-  - `shapes/holeBlock.ts`
-  - `shapes/inclinedWedge.ts`
-  - `shapes/lBracket.ts`
+- Dependencies: `package.json`, `package-lock.json` (`three`, `@types/three`)
+- Viewer (`src/viewer/`):
+  - `meshAdapter.ts`
+  - `ViewportController.ts`
+  - `ThreeViewport.tsx`
   - `index.ts`
 - UI Integration:
-  - `src/features/projections/ProjectionSheetSvg.tsx`
-  - `src/features/projections/ProjectionsStep.tsx`
+  - `src/features/inspect/InspectStep.tsx`
+  - `src/App.tsx`
 - Tests & Docs:
-  - `src/tests/milestone3-projection.test.ts`
+  - `src/tests/milestone4-stage1-viewer.test.ts`
   - `docs/ARCHITECTURE.md`
-  - `docs/previews/projection_previews.md` (and 8 PNG previews for visual review)
   - `README.md`
   - `PROJECT_STATUS.md`
 
@@ -69,23 +59,22 @@ Awaiting user review and approval before beginning **Milestone 4 — Interactive
 
 - `npm run typecheck` (`tsc -b --noEmit`) — Passed (`EXIT: 0`)
 - `npm run lint` (`eslint .`) — Passed (`EXIT: 0`)
-- `npm run test` (`vitest run`) — Passed (`3` files, `31` tests total: `7` in `milestone1-contracts.test.ts`, `12` in `milestone2-geometry.test.ts`, `12` in `milestone3-projection.test.ts`)
+- `npm run test` (`vitest run`) — Passed (`4` files, `35` tests total: `7` in `milestone1`, `12` in `milestone2`, `12` in `milestone3`, `4` in `milestone4-stage1`)
 - `npm run build` (`tsc -b && vite build`) — Passed (`EXIT: 0`)
 
 ---
 
 ## Exact Next Steps
 
-1. Wait for user review and approval of **Milestone 3**.
-2. Begin **Milestone 4 — Interactive 3D Viewer & Guided Image Organizer**:
-   - Install `three` and `@types/three`, build `src/viewer/ViewportController.ts` consuming `IndexedMeshData` with OrbitControls, edge outlines, and Iso/Front/Top/Side camera presets.
-   - Update `InspectStep.tsx` with the live interactive 3D canvas.
-   - Add guided reference drawing upload/camera capture, rotate/contrast cleanup, Front/Top/Side crop boxes, and 3–4 built-in sample orthographic drawings.
+1. Wait for user review and approval of **Milestone 4 — Stage 1**.
+2. Begin **Milestone 4 — Stage 2 (Drawing Input Workflow)**:
+   - Implement PNG/JPEG file upload, client-side downscaling, rotation/contrast cleanup, and Front/Top/Side crop region organizer.
+   - Keep guided workflow honest (no claims of automatic interpretation of arbitrary sketches).
 
 ---
 
 ## Known Bugs or Limitations
 
-- Interactive 3D WebGL orbit rendering (`InspectStep.tsx`) is scheduled for Milestone 4.
-- Full engineering title blocks, combined 2D+3D presentation sheets, and PNG/PDF/STL file exports are scheduled for Milestone 5.
-- Dimension annotations currently render outer/key feature lengths without collision avoidance if extreme custom aspect ratios are chosen; full sheet formatting will be refined in Milestone 5.
+- Production JS bundle (`~842 kB` minified / `~227 kB` gzipped) triggers Vite's >500 kB chunk warning because Three.js is currently bundled in the main chunk (code-splitting via `React.lazy` or `manualChunks` can be added in Milestone 5 if desired).
+- Drawing image upload/cropping (`Stage 2`) and built-in sample drawings (`Stage 3`) are not yet implemented.
+- Full drawing sheet formatting and PNG/PDF/STL exports are scheduled for Milestone 5.

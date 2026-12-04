@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Compass, RotateCcw } from 'lucide-react';
 import { AccuracyNotice } from '@/components/AccuracyNotice';
 import { StepNav } from '@/components/StepNav';
@@ -13,6 +14,10 @@ export function App() {
   const setActiveStep = useProjectStore((s) => s.setActiveStep);
   const resetProject = useProjectStore((s) => s.resetProject);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeStep]);
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
@@ -26,7 +31,7 @@ export function App() {
                 OrthoVision 3D
               </h1>
               <p className="text-[11px] text-slate-400">
-                Engineering Graphics Workbench · Milestone 1 Scaffold
+                Engineering Graphics Workbench
               </p>
             </div>
           </div>

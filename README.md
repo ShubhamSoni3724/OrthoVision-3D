@@ -2,18 +2,19 @@
 
 An open-source, 100% client-side engineering graphics workbench designed for first-year engineering students.
 
-> **Current Status:** **Milestone 3 Complete** — Four parametric shape geometry builders, validation suite, and the independent analytical 2D orthographic projection engine (First-Angle default & Third-Angle option) are implemented.  
-> **Not Yet Implemented:** Interactive Three.js 3D viewport, guided drawing image upload/crop organizer, built-in sample drawings (Milestone 4), and PNG/PDF/STL exports & offline PWA packaging (Milestone 5) are still upcoming.
+> **Current Status:** **Milestone 4 — Stage 1 Complete** (Interactive Three.js 3D Viewer implemented alongside the geometry engine and analytical 2D projection engine).  
+> **Not Yet Implemented:** Guided drawing upload/crop organizer (Milestone 4 Stage 2), built-in sample drawings (Milestone 4 Stage 3), and PNG/PDF/STL exports & offline PWA packaging (Milestone 5) are still upcoming.
 
 ## Implemented vs. Upcoming
 
-- **Implemented (Milestones 1–3):**
+- **Implemented (Milestones 1–3 & Milestone 4 Stage 1):**
   - Core TypeScript contracts (`DrawingSpec`, `ShapeDefinition`, `IndexedMeshData`, `ProjectionSheet2D`) and persistent Zustand state.
   - Mobile-first 4-step workflow shell with **First-Angle projection** as default and **Third-Angle** as an option.
   - Pure TypeScript geometry engine (`src/core/geometry/`) with millimetre (`mm`) normalization, parameter & wall-clearance validation, watertight mesh integrity checks, and unit tests for all four parametric shape families.
   - Independent analytical 2D projection engine (`src/core/projection/`) generating Front, Top, and Side views (visible, dashed hidden edges, centerlines, dimension annotations, and ISO projection symbols) directly from shape definitions with live SVG preview.
-- **Not Yet Implemented (Milestones 4–5):**
-  - Interactive 3D WebGL orbit/zoom viewer, guided drawing upload/crop organizer, and sample drawings — *Milestone 4*.
+  - Interactive Three.js 3D viewer (`src/viewer/`) supporting orbit rotation, zoom, pan, camera presets (`Iso`, `Front`, `Top`, `Left/Right Side`), edge outlines, wireframe, and grid toggles synchronized with validated parameters.
+- **Not Yet Implemented (Milestone 4 Stages 2–3 & Milestone 5):**
+  - Guided PNG/JPEG drawing upload, crop/view organizer, and built-in sample drawings — *Milestone 4 Stages 2–3*.
   - Unified 2D & combined 2D+3D sheets, PNG/PDF/STL exports, and offline PWA packaging — *Milestone 5*.
 
 ## Design Goals & Accuracy Boundary
