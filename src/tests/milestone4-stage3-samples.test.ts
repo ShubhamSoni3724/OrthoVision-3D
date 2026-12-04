@@ -1,0 +1,115 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { buildValidatedShapeGeometry, inspectMeshIntegrity } from '@/core/geometry';
+import { generateProjectionSheet } from '@/core/projection';
+import { getSampleDrawingById, SAMPLE_DRAWINGS } from '@/core/samples';
+import { useProjectStore } from '@/store/useProjectStore';
+
+describe('Milestone 4 Stage 3 — Built-in Sample Drawings Catalog', () => {
+  it('provides one First-Angle mm sample drawing for each of the 4 MVP shape families', () => {
+    const shapeIds = SAMPLE_DRAWINGS.map((s) => s.shapeId);
+    expect(shapeIds).toEqual(['stepped-block', 'hole-block', 'inclined-wedge', 'l-bracket']);
+
+    for (const sample of SAMPLE_DRAWINGS) {
+      expect(sample.unit).toBe('mm');
+      expect(sample.projectionStandard).toBe('first-angle');
+      expect(sample.dataUrl.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true);
+
+      const decodedSvg = decodeURIComponent(
+        sample.dataUrl.slice('data:image/svg+xml;charset=utf-8,'.length),
+      );
+      expect(decodedSvg).toContain(`width="${sample.width}" height="${sample.height}"`);
+      expect(decodedSvg).toContain('data-view="front"');
+      expect(decodedSvg).toContain('data-view="top"');
+      expect(decodedSvg).toContain('data-view="side"');
+      expect(decodedSvg).toContain('data-projection-symbol="first-angle"');
+      expect(decodedSvg).toContain(' mm</text>');
+    }
+  });
+
+  it('positions First-Angle sample crop regions accurately around Front, Top, and Side views', () => {
+    for (const sample of SAMPLE_DRAWINGS) {
+      const { front, top, side } = sample.crops;
+
+      for (const box of [front, top, side]) {
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(1);
+        expect(box.y + box.height).toBeLessThanOrEqual(1);
+      }
+
+      // First-Angle arrangement: Front above Top, Left-Side to the right of Front
+      expect(front.y).toBeLessThan(top.y);
+      expect(side.y).toBeLessThan(top.y);
+      expect(front.x).toBeLessThan(side.x);
+    }
+  });
+
+  it('throws a clear error when requesting an unknown sample id', () => {
+    expect(() => getSampleDrawingById('unknown-sample' as never)).toThrow();
+  });
+});
+
+describe('Milestone 4 Stage 3 — Sample Loading, 3D Geometry & 2D Projections', () => {
+  beforeEach(() => {
+    useProjectStore.getState().resetProject();
+  });
+
+  it('loads each sample into store and produces matching watertight 3D mesh and 2D analytical views', () => {
+    for (const sample of SAMPLE_DRAWINGS) {
+      useProjectStore.getState().loadSampleDrawing(sample.id);
+
+      const state = useProjectStore.getState();
+      const { spec } = state;
+
+      expect(state.activeSampleId).toBe(sample.id);
+      expect(spec.shapeId).toBe(sample.shapeId);
+      expect(spec.unit).toBe('mm');
+      expect(spec.projectionStandard).toBe('first-angle');
+      expect(spec.parametersConfirmed).toBe(true);
+      expect(spec.paramsByShape[sample.shapeId]).toEqual(sample.params);
+      expect(spec.referenceDrawing.dataUrl).toBe(sample.dataUrl);
+      expect(spec.referenceDrawing.crops.front).toEqual(sample.crops.front);
+      expect(spec.referenceDrawing.crops.top).toEqual(sample.crops.top);
+      expect(spec.referenceDrawing.crops.side).toEqual(sample.crops.side);
+
+      // Verify 3D geometry engine output from loaded spec
+      const geomRes = buildValidatedShapeGeometry(
+        spec.shapeId,
+        spec.paramsByShape[spec.shapeId],
+        spec.unit,
+      );
+      expect(geomRes.ok).toBe(true);
+      if (!geomRes.ok) continue;
+
+      const integrity = inspectMeshIntegrity(geomRes.mesh);
+      expect(integrity.isValid).toBe(true);
+      expect(integrity.isWatertight).toBe(true);
+
+      // Verify independent 2D analytical projection output from loaded spec
+      const projRes = generateProjectionSheet(
+        spec.shapeId,
+        spec.paramsByShape[spec.shapeId],
+        { unit: spec.unit, standard: spec.projectionStandard },
+      );
+      expect(projRes.ok).toBe(true);
+      if (!projRes.ok) continue;
+
+      expect(projRes.sheet.standard).toBe('first-angle');
+      expect(projRes.sheet.views.front.width).toBeCloseTo(integrity.computedBoundingBox.width, 3);
+      expect(projRes.sheet.views.front.height).toBeCloseTo(integrity.computedBoundingBox.height, 3);
+      expect(projRes.sheet.views.top.height).toBeCloseTo(integrity.computedBoundingBox.depth, 3);
+    }
+  });
+
+  it('clears activeSampleId and confirmation flag if user edits a loaded sample dimension', () => {
+    useProjectStore.getState().loadSampleDrawing('sample-l-bracket');
+    expect(useProjectStore.getState().activeSampleId).toBe('sample-l-bracket');
+    expect(useProjectStore.getState().spec.parametersConfirmed).toBe(true);
+
+    useProjectStore.getState().updateShapeParam('l-bracket', 'baseLength', 95);
+    expect(useProjectStore.getState().activeSampleId).toBeNull();
+    expect(useProjectStore.getState().spec.parametersConfirmed).toBe(false);
+    // Keeps reference drawing available for user inspection
+    expect(useProjectStore.getState().spec.referenceDrawing.dataUrl).not.toBeNull();
+  });
+});

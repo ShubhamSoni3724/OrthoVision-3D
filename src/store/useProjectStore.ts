@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { clampContrastPercent, clampCropBox, rotateCropBox, stepRotation } from '@/core/image';
+import {
+  buildSampleReferenceDrawing,
+  getSampleDrawingById,
+  type SampleDrawingId,
+} from '@/core/samples';
 import { createDefaultDrawingSpec, SHAPE_CATALOG } from '@/core/shapes';
 import type {
   DrawingSpec,
@@ -22,6 +27,7 @@ export interface ReferenceImagePayload {
 
 export interface ProjectStoreState {
   activeStep: WorkflowStep;
+  activeSampleId: SampleDrawingId | null;
   spec: DrawingSpec;
   setActiveStep: (step: WorkflowStep) => void;
   setShapeId: (shapeId: ShapeId) => void;
@@ -42,6 +48,7 @@ export interface ProjectStoreState {
   setReferenceGrayscale: (grayscale: boolean) => void;
   setReferenceCrop: (view: ViewType, crop: ReferenceCropBox) => void;
   clearReferenceCrop: (view: ViewType) => void;
+  loadSampleDrawing: (sampleId: SampleDrawingId) => void;
   resetProject: () => void;
 }
 
@@ -84,12 +91,14 @@ export const useProjectStore = create<ProjectStoreState>()(
   persist(
     (set) => ({
       activeStep: 'shape',
+      activeSampleId: null,
       spec: createDefaultDrawingSpec(),
 
       setActiveStep: (activeStep) => set({ activeStep }),
 
       setShapeId: (shapeId) =>
         set((state) => ({
+          activeSampleId: null,
           spec: {
             ...state.spec,
             shapeId,
@@ -114,6 +123,7 @@ export const useProjectStore = create<ProjectStoreState>()(
 
       updateShapeParam: (shapeId, key, value) =>
         set((state) => ({
+          activeSampleId: null,
           spec: {
             ...state.spec,
             parametersConfirmed: false,
@@ -129,6 +139,7 @@ export const useProjectStore = create<ProjectStoreState>()(
 
       resetShapeParams: (shapeId) =>
         set((state) => ({
+          activeSampleId: null,
           spec: {
             ...state.spec,
             parametersConfirmed: false,
@@ -146,6 +157,7 @@ export const useProjectStore = create<ProjectStoreState>()(
 
       setReferenceImage: (payload) =>
         set((state) => ({
+          activeSampleId: null,
           spec: {
             ...state.spec,
             referenceDrawing: {
@@ -163,6 +175,7 @@ export const useProjectStore = create<ProjectStoreState>()(
 
       clearReferenceImage: () =>
         set((state) => ({
+          activeSampleId: null,
           spec: {
             ...state.spec,
             referenceDrawing: createDefaultDrawingSpec().referenceDrawing,
@@ -243,9 +256,31 @@ export const useProjectStore = create<ProjectStoreState>()(
           };
         }),
 
+      loadSampleDrawing: (sampleId) =>
+        set((state) => {
+          const sample = getSampleDrawingById(sampleId);
+          return {
+            activeSampleId: sample.id,
+            spec: {
+              ...state.spec,
+              projectTitle: sample.title,
+              unit: sample.unit,
+              projectionStandard: sample.projectionStandard,
+              shapeId: sample.shapeId,
+              parametersConfirmed: true,
+              paramsByShape: {
+                ...state.spec.paramsByShape,
+                [sample.shapeId]: { ...sample.params },
+              },
+              referenceDrawing: buildSampleReferenceDrawing(sample),
+            },
+          };
+        }),
+
       resetProject: () =>
         set({
           activeStep: 'shape',
+          activeSampleId: null,
           spec: createDefaultDrawingSpec(),
         }),
     }),

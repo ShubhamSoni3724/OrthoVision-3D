@@ -8,8 +8,8 @@
 
 ## Current Milestone
 
-**Milestone 4 — Interactive 3D Viewer & Drawing Input Workflow (In Progress — Stages 1 & 2 Complete)**  
-Awaiting user review and approval of **Stage 2 (Guided Drawing Input Workflow)** before starting **Stage 3 (Sample Drawings)**.
+**Milestone 4 — Interactive 3D Viewer & Drawing Input Workflow (Complete — Stages 1, 2 & 3)**  
+Awaiting user review and approval of **Milestone 4 (Stage 3)** before beginning **Milestone 5 — Sheets, Exports, PWA & Open-Source Docs**.
 
 ---
 
@@ -19,43 +19,36 @@ Awaiting user review and approval of **Stage 2 (Guided Drawing Input Workflow)**
 - **Milestone 2 (Complete):** Millimetre normalization, 4-shape watertight mesh builders (64-segment polygonal through-hole approximation), `inspectMeshIntegrity`, validators, and 12 unit tests.
 - **Milestone 3 (Complete):** Independent analytical 2D projection engine (`visible`, `hidden`, `centerline`, First-Angle default & Third-Angle option), SVG renderer/preview, overlap regression tests, and visual previews (`docs/previews/`).
 - **Milestone 4 — Stage 1 (Complete):** Three.js interactive 3D viewport (`src/viewer/`) synchronized with validated shape parameters + 4 unit tests.
-- **Milestone 4 — Stage 2 (Complete):**
-  - Improved Front-camera outer-edge contrast safely (`polygonOffsetFactor: 3`, `polygonOffsetUnits: 8`, `#020617` edges in `ViewportController.ts`) without altering any model geometry.
-  - Implemented pure TypeScript image validation (`validateImageFile`, `computeDownscaledDimensions`) and crop/rotation/contrast math (`src/core/image/`).
-  - Extended `ReferenceDrawing` contract and Zustand `useProjectStore` with rotation (rotating crops cleanly), contrast, grayscale, view crop assignment, and `QuotaExceededError`-safe `localStorage` persistence.
-  - Built client-side HTML5 Canvas image processing (`src/features/reference/imageProcessor.ts`), interactive drag-to-crop view organizer (`ReferenceDrawingPanel.tsx`), and Step 2 reference strip (`ReferenceStrip.tsx`).
-  - Added 8 unit tests in `src/tests/milestone4-stage2-drawing-input.test.ts`.
-  - Visually inspected invalid file rejection, PNG upload, rotation, contrast/grayscale, Front/Top/Side cropping, Step 2 reference strip, Front camera outer edges, and mobile (`390×844`) responsiveness in the live browser.
+- **Milestone 4 — Stage 2 (Complete):** Client-side PNG/JPEG drawing input (`src/core/image/`, `src/features/reference/`), validation, downscaling, rotation, contrast/grayscale controls, drag-to-crop view assignment, Step 2 reference strip, Front edge contrast polish, and 8 unit tests.
+- **Milestone 4 — Stage 3 (Complete):**
+  - Added optional `pixelScale` attribute option to `renderProjectionSheetSvg` (`src/core/projection/svgRenderer.ts`) so standalone sample SVG data URLs decode at exact pixel sizes on HTML5 Canvas.
+  - Built `src/core/samples/catalog.ts` and `index.ts` containing deterministic First-Angle `mm` sample drawings for all 4 MVP shapes (`Stepped Guide Block`, `Bored Mounting Block`, `Tapered Wedge Block`, `Structural L-Bracket`) with aligned `Front`, `Top`, and `Side` crop regions.
+  - Added `loadSampleDrawing` and `activeSampleId` tracking to `src/store/useProjectStore.ts`.
+  - Built `src/features/samples/SampleGalleryPanel.tsx` and integrated it into `src/features/shape/ShapeStep.tsx` with live drawing thumbnails, `mm` summaries, confirmation banner, and direct step shortcuts.
+  - Added 5 unit tests in `src/tests/milestone4-stage3-samples.test.ts` verifying all 4 samples, First-Angle crop coordinates, store loading, watertight 3D mesh generation, and analytical 2D projections.
+  - Visually inspected all 4 samples across Sample Gallery, Reference Organizer, 3D Viewer, 2D Projections, and mobile (`390×844`) viewports with zero console errors.
 
 ---
 
 ## Incomplete Tasks
 
-- **Milestone 4 — Stage 3:** Built-in sample engineering drawings for all 4 supported shape families.
 - **Milestone 5:** Unified 2D title-block sheet & combined 2D+3D presentation sheet, PNG/PDF/STL exports + export validity tests, offline PWA configuration, screenshots, and `CONTRIBUTING.md`.
 
 ---
 
-## Files Modified / Created (Milestone 4 — Stage 2)
+## Files Modified / Created (Milestone 4 — Stage 3)
 
-- Pure Image & Crop Core (`src/core/image/`):
-  - `validation.ts`
-  - `crop.ts`
+- Projection Renderer Update:
+  - `src/core/projection/svgRenderer.ts` (`pixelScale` option)
+- Sample Drawings Core (`src/core/samples/`):
+  - `catalog.ts`
   - `index.ts`
-- Contracts & Store:
-  - `src/core/types/project.ts`
-  - `src/core/shapes/metadata.ts`
+- Store & UI:
   - `src/store/useProjectStore.ts`
-- Viewer Contrast Polish:
-  - `src/viewer/ViewportController.ts`
-- Reference Drawing UI (`src/features/reference/` & steps):
-  - `imageProcessor.ts`
-  - `ReferenceDrawingPanel.tsx`
-  - `ReferenceStrip.tsx`
+  - `src/features/samples/SampleGalleryPanel.tsx`
   - `src/features/shape/ShapeStep.tsx`
-  - `src/features/dimensions/DimensionsStep.tsx`
 - Tests & Docs:
-  - `src/tests/milestone4-stage2-drawing-input.test.ts`
+  - `src/tests/milestone4-stage3-samples.test.ts`
   - `docs/ARCHITECTURE.md`
   - `README.md`
   - `PROJECT_STATUS.md`
@@ -66,22 +59,24 @@ Awaiting user review and approval of **Stage 2 (Guided Drawing Input Workflow)**
 
 - `npm run typecheck` (`tsc -b --noEmit`) — Passed (`EXIT: 0`)
 - `npm run lint` (`eslint .`) — Passed (`EXIT: 0`)
-- `npm run test` (`vitest run`) — Passed (`5` files, `43` tests total: `7` in `milestone1`, `12` in `milestone2`, `12` in `milestone3`, `4` in `milestone4-stage1`, `8` in `milestone4-stage2`)
+- `npm run test` (`vitest run`) — Passed (`6` files, `48` tests total: `7` in `milestone1`, `12` in `milestone2`, `12` in `milestone3`, `4` in `milestone4-stage1`, `8` in `milestone4-stage2`, `5` in `milestone4-stage3`)
 - `npm run build` (`tsc -b && vite build`) — Passed (`EXIT: 0`)
 
 ---
 
 ## Exact Next Steps
 
-1. Wait for user review and approval of **Milestone 4 — Stage 2**.
-2. Begin **Milestone 4 — Stage 3 (Sample Drawings)**:
-   - Add built-in sample engineering drawings for all four supported shapes (`stepped-block`, `hole-block`, `inclined-wedge`, `l-bracket`).
-   - Allow users to load any sample into the workflow (populating its reference drawing, crop regions, and matching parameters) and verify the generated 3D model and 2D projections.
+1. Wait for user review and approval of **Milestone 4 — Stage 3**.
+2. Begin **Milestone 5 — Sheets, Exports, PWA & Open-Source Docs**:
+   - Build unified 2D drawing sheet (with student title block) and combined 2D+3D presentation sheet (embedding Three.js isometric render).
+   - Implement PNG, vector PDF (`jspdf` + `svg2pdf.js`), and binary STL export modules + export validity unit tests.
+   - Configure offline PWA support (`vite-plugin-pwa`), capture screenshots, and finalize `CONTRIBUTING.md` & `docs/ADDING_SHAPES.md`.
 
 ---
 
 ## Known Bugs or Limitations
 
-- Production JS bundle (`~860 kB` minified / `~232 kB` gzipped) triggers Vite's `>500 kB` chunk warning due to Three.js bundling (lazy-loading can be added in Milestone 5).
-- Very large uploaded images stored as base64 in `localStorage` may exceed the ~5 MB browser storage quota on reload; `QuotaExceededError` is caught safely so the active session continues uninterrupted, though large images may not persist across page refreshes.
-- Built-in sample drawings (`Stage 3`) and file exports (`Milestone 5`) are not yet implemented.
+- Production JS bundle (`~874 kB` minified / `~236 kB` gzipped) triggers Vite's `>500 kB` chunk warning due to Three.js bundling (lazy-loading can be added in Milestone 5).
+- Built-in sample drawings use inline SVG data URLs derived from `renderProjectionSheetSvg` rather than scanned paper photographs; users can still upload real PNG/JPEG photos via `ReferenceDrawingPanel`.
+- Very large uploaded user images stored as base64 in `localStorage` may exceed the ~5 MB browser quota across page refreshes (`QuotaExceededError` is handled gracefully in memory).
+- Full engineering title blocks, combined 2D+3D sheets, PNG/PDF/STL exports, and PWA installation are scheduled for Milestone 5.

@@ -2,6 +2,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { SHAPE_LIST } from '@/core/shapes';
 import type { ProjectionStandard } from '@/core/types';
 import { ReferenceDrawingPanel } from '@/features/reference/ReferenceDrawingPanel';
+import { SampleGalleryPanel } from '@/features/samples/SampleGalleryPanel';
 import { useProjectStore } from '@/store/useProjectStore';
 
 export function ShapeStep() {
@@ -26,6 +27,8 @@ export function ShapeStep() {
 
   return (
     <section className="space-y-6">
+      <SampleGalleryPanel />
+
       <ReferenceDrawingPanel />
 
       <div>

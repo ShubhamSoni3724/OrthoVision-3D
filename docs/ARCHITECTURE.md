@@ -38,13 +38,18 @@
 - **`ViewportController.ts`:** Manages the Three.js `WebGLRenderer`, studio lighting, `OrbitControls` (orbit/zoom/pan), grid/axis helpers, `ResizeObserver`, and GPU resource disposal cleanly outside React.
 - **`ThreeViewport.tsx`:** Responsive React canvas wrapper with camera preset buttons, `Edges` / `Wireframe` / `Grid` toggles, and WebGL error fallback.
 
+## Built-in Sample Drawings (`src/core/samples/`)
+
+- **`catalog.ts` & `index.ts`:** Provides 4 deterministic First-Angle engineering drawing samples (`Stepped Guide Block`, `Bored Mounting Block`, `Tapered Wedge Block`, `Structural L-Bracket`) generated from `generateProjectionSheet` and `renderProjectionSheetSvg` (`pixelScale: 6`) with computed `Front`, `Top`, and `Side` normalized crop boxes (`crops`) and verified `mm` parameters.
+- **`SampleGalleryPanel.tsx`:** Displays live previews of all 4 samples and populates the workflow via `useProjectStore.loadSampleDrawing`.
+
 ## Current Milestone Status
 
 - **Milestone 1 (Complete):** Project scaffold, core TypeScript contracts, 4-shape metadata catalog, Zustand store, ESLint architectural boundaries, and mobile-first 4-step shell.
 - **Milestone 2 (Complete):** 4-shape parametric watertight geometry engine (`mm` normalized), validation rules, mesh integrity checker, live validation UI, and unit tests.
 - **Milestone 3 (Complete):** Independent analytical 2D projection engine (visible, hidden, centerlines, First-Angle default & Third-Angle option), SVG preview, and coordinate-verified unit tests.
-- **Milestone 4 (In Progress — Stages 1 & 2 Complete):**
+- **Milestone 4 (Complete — Stages 1, 2 & 3):**
   - *Stage 1 (Complete):* Three.js interactive 3D viewport (`src/viewer/`) synchronized with validated shape parameters.
   - *Stage 2 (Complete):* Client-side PNG/JPEG drawing input (`src/core/image/`, `src/features/reference/`), validation, downscaling, rotation, contrast/grayscale controls, and Front/Top/Side crop assignment.
-  - *Stage 3 (Next):* Built-in sample engineering drawings for all 4 shapes.
-- **Milestone 5:** Unified 2D & combined 2D+3D sheets, PNG/PDF/STL exports, PWA offline support, and contributor docs.
+  - *Stage 3 (Complete):* Built-in First-Angle sample engineering drawings (`src/core/samples/`) for all 4 shapes with gallery previews and one-click workflow loading.
+- **Milestone 5 (Next):** Unified 2D & combined 2D+3D sheets, PNG/PDF/STL exports, PWA offline support, and contributor docs.

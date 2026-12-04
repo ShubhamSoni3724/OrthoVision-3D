@@ -11,6 +11,8 @@ export interface SvgRenderOptions {
   showDimensions?: boolean;
   showAlignmentGuides?: boolean;
   title?: string;
+  /** Optional scale factor (px per mm) emitting fixed width/height attributes for raster/canvas use. */
+  pixelScale?: number;
 }
 
 export const SVG_LAYOUT_CONSTANTS = {
@@ -259,8 +261,12 @@ export function renderProjectionSheetSvg(
     )
     .join('');
 
+  const sizeAttrs = options.pixelScale
+    ? `width="${Math.round(metrics.svgWidth * options.pixelScale)}" height="${Math.round(metrics.svgHeight * options.pixelScale)}"`
+    : 'width="100%"';
+
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(metrics.svgWidth)} ${fmt(metrics.svgHeight)}" width="100%" role="img" aria-label="${escapeXml(options.title ?? metrics.standardLabel)}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(metrics.svgWidth)} ${fmt(metrics.svgHeight)}" ${sizeAttrs} role="img" aria-label="${escapeXml(options.title ?? metrics.standardLabel)}">`,
     `<rect x="0" y="0" width="${fmt(metrics.svgWidth)}" height="${fmt(metrics.svgHeight)}" fill="#ffffff" />`,
     `<rect x="2" y="2" width="${fmt(metrics.svgWidth - 4)}" height="${fmt(metrics.svgHeight - 4)}" fill="none" stroke="#94a3b8" stroke-width="0.4" />`,
     guides.join(''),
