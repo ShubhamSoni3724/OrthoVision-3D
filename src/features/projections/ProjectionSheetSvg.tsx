@@ -1,4 +1,8 @@
-import type { ComputedSheetLayout } from '@/core/projection';
+import {
+  computeSvgSheetMetrics,
+  SVG_LAYOUT_CONSTANTS,
+  type ComputedSheetLayout,
+} from '@/core/projection';
 import type {
   DimensionAnnotation2D,
   OrthographicView2D,
@@ -83,7 +87,11 @@ function renderDimensionJsx(dim: DimensionAnnotation2D, viewHeight: number, inde
     const dy = -dim.offset;
     const dimY = sy + dy;
     const midX = (sx + ex) * 0.5;
-    const textY = dimY + (dy >= 0 ? 3.8 : -1.5);
+    const textY =
+      dimY +
+      (dy >= 0
+        ? SVG_LAYOUT_CONSTANTS.dimHorizTextBelowOffset
+        : SVG_LAYOUT_CONSTANTS.dimHorizTextAboveOffset);
 
     return (
       <g key={`d-${index}`}>
@@ -109,7 +117,7 @@ function renderDimensionJsx(dim: DimensionAnnotation2D, viewHeight: number, inde
           y={textY}
           textAnchor="middle"
           fontFamily="ui-monospace, monospace"
-          fontSize={3.4}
+          fontSize={SVG_LAYOUT_CONSTANTS.dimFontSize}
           fill="#334155"
         >
           {dim.label}
@@ -122,7 +130,9 @@ function renderDimensionJsx(dim: DimensionAnnotation2D, viewHeight: number, inde
   const dimX = sx + dx;
   const midY = (sy + ey) * 0.5;
   const textAnchor = dx < 0 ? 'end' : 'start';
-  const textX = dimX + (dx < 0 ? -1.4 : 1.4);
+  const textX =
+    dimX +
+    (dx < 0 ? -SVG_LAYOUT_CONSTANTS.dimVertTextOffset : SVG_LAYOUT_CONSTANTS.dimVertTextOffset);
 
   return (
     <g key={`d-${index}`}>
@@ -148,7 +158,7 @@ function renderDimensionJsx(dim: DimensionAnnotation2D, viewHeight: number, inde
         y={midY + 1.1}
         textAnchor={textAnchor}
         fontFamily="ui-monospace, monospace"
-        fontSize={3.4}
+        fontSize={SVG_LAYOUT_CONSTANTS.dimFontSize}
         fill="#334155"
       >
         {dim.label}
@@ -211,24 +221,27 @@ function ViewGroup({
   x,
   y,
   showDimensions,
+  titleOffsetY,
 }: {
   view: OrthographicView2D;
   x: number;
   y: number;
   showDimensions: boolean;
+  titleOffsetY: number;
 }) {
-  const titleY = view.height + (showDimensions ? 16 : 6.5);
+  const titleY = view.height + titleOffsetY;
 
   return (
     <g data-view={view.view} transform={`translate(${x}, ${y})`}>
       {view.primitives.map((p, idx) => renderPrimitiveJsx(p, view.height, idx))}
       {showDimensions && view.dimensions.map((d, idx) => renderDimensionJsx(d, view.height, idx))}
       <text
+        data-view-title={view.view}
         x={view.width * 0.5}
         y={titleY}
         textAnchor="middle"
         fontFamily="system-ui, sans-serif"
-        fontSize={3.8}
+        fontSize={SVG_LAYOUT_CONSTANTS.titleFontSize}
         fontWeight={600}
         fill="#0f172a"
       >
@@ -244,42 +257,24 @@ export function ProjectionSheetSvg({
   showDimensions,
   showAlignmentGuides,
 }: ProjectionSheetSvgProps) {
-  const extraBottom = showDimensions ? 14 : 6;
-  const svgWidth = layout.totalWidth;
-  const svgHeight = layout.totalHeight + extraBottom;
-
+  const metrics = computeSvgSheetMetrics(sheet, layout, showDimensions);
   const frontPlace = layout.placements.find((p) => p.view === 'front')!;
-  const topPlace = layout.placements.find((p) => p.view === 'top')!;
-  const sidePlace = layout.placements.find((p) => p.view === 'side')!;
-
   const frontView = sheet.views.front;
-  const topView = sheet.views.top;
-  const sideView = sheet.views.side;
-
-  const topGuideY = Math.min(frontPlace.y, topPlace.y);
-  const botGuideY = Math.max(frontPlace.y + frontView.height, topPlace.y + topView.height);
-  const leftGuideX = frontPlace.x;
-  const rightGuideX = sidePlace.x + sideView.width;
-
-  const symbolCx = sidePlace.x + Math.max(sideView.width * 0.5, 16);
-  const symbolCy = topPlace.y + Math.max(topView.height * 0.45, 10);
-  const standardLabel =
-    sheet.standard === 'first-angle' ? 'FIRST-ANGLE PROJECTION' : 'THIRD-ANGLE PROJECTION';
 
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+      viewBox={`0 0 ${metrics.svgWidth} ${metrics.svgHeight}`}
       className="h-auto w-full rounded-xl border border-slate-700 bg-white shadow-sm"
       role="img"
-      aria-label={standardLabel}
+      aria-label={metrics.standardLabel}
     >
-      <rect x={0} y={0} width={svgWidth} height={svgHeight} fill="#ffffff" />
+      <rect x={0} y={0} width={metrics.svgWidth} height={metrics.svgHeight} fill="#ffffff" />
       <rect
         x={2}
         y={2}
-        width={svgWidth - 4}
-        height={svgHeight - 4}
+        width={metrics.svgWidth - 4}
+        height={metrics.svgHeight - 4}
         fill="none"
         stroke="#94a3b8"
         strokeWidth={0.4}
@@ -289,35 +284,35 @@ export function ProjectionSheetSvg({
         <g aria-hidden="true">
           <line
             x1={frontPlace.x}
-            y1={topGuideY}
+            y1={metrics.topGuideY}
             x2={frontPlace.x}
-            y2={botGuideY}
+            y2={metrics.botGuideY}
             stroke="#cbd5e1"
             strokeWidth={0.25}
             strokeDasharray="1.5 1.5"
           />
           <line
             x1={frontPlace.x + frontView.width}
-            y1={topGuideY}
+            y1={metrics.topGuideY}
             x2={frontPlace.x + frontView.width}
-            y2={botGuideY}
+            y2={metrics.botGuideY}
             stroke="#cbd5e1"
             strokeWidth={0.25}
             strokeDasharray="1.5 1.5"
           />
           <line
-            x1={leftGuideX}
+            x1={metrics.leftGuideX}
             y1={frontPlace.y}
-            x2={rightGuideX}
+            x2={metrics.rightGuideX}
             y2={frontPlace.y}
             stroke="#cbd5e1"
             strokeWidth={0.25}
             strokeDasharray="1.5 1.5"
           />
           <line
-            x1={leftGuideX}
+            x1={metrics.leftGuideX}
             y1={frontPlace.y + frontView.height}
-            x2={rightGuideX}
+            x2={metrics.rightGuideX}
             y2={frontPlace.y + frontView.height}
             stroke="#cbd5e1"
             strokeWidth={0.25}
@@ -333,24 +328,29 @@ export function ProjectionSheetSvg({
           x={placement.x}
           y={placement.y}
           showDimensions={showDimensions}
+          titleOffsetY={metrics.titleOffsetY}
         />
       ))}
 
-      <ProjectionSymbol standard={sheet.standard} cx={symbolCx} cy={symbolCy} />
+      <ProjectionSymbol
+        standard={sheet.standard}
+        cx={metrics.symbolCx}
+        cy={metrics.symbolCy}
+      />
       <text
-        x={symbolCx}
-        y={symbolCy + 11}
+        x={metrics.symbolCx}
+        y={metrics.symbolCy + 11}
         textAnchor="middle"
         fontFamily="system-ui, sans-serif"
         fontSize={3.1}
         fontWeight={600}
         fill="#475569"
       >
-        {standardLabel}
+        {metrics.standardLabel}
       </text>
       <text
-        x={symbolCx}
-        y={symbolCy + 15.5}
+        x={metrics.symbolCx}
+        y={metrics.symbolCy + 15.5}
         textAnchor="middle"
         fontFamily="ui-monospace, monospace"
         fontSize={2.9}

@@ -4,7 +4,15 @@ import {
   normalizeAndDedupePrimitives,
   renderProjectionSheetSvg,
 } from '@/core/projection';
-import type { Circle2D, Line2D, LineStyle, ProjectionPrimitive } from '@/core/types';
+import { SHAPE_CATALOG } from '@/core/shapes';
+import type {
+  Circle2D,
+  Line2D,
+  LineStyle,
+  ProjectionPrimitive,
+  ProjectionStandard,
+  ShapeId,
+} from '@/core/types';
 
 function linesByStyle(primitives: readonly ProjectionPrimitive[], style: LineStyle): Line2D[] {
   return primitives.filter(
@@ -362,5 +370,142 @@ describe('Milestone 3 — Overlapping Edge Resolution, Layout, Units & SVG Outpu
     });
     expect(invalidRes.ok).toBe(false);
     expect(invalidRes.sheet).toBeNull();
+  });
+});
+
+function parseSvgAttr(tag: string, name: string): string | null {
+  const match = new RegExp(`${name}="([^"]*)"`).exec(tag);
+  return match ? match[1] : null;
+}
+
+describe('Milestone 3 — SVG Spacing, Overlap & ViewBox Containment Regression Tests', () => {
+  const standards: ProjectionStandard[] = ['first-angle', 'third-angle'];
+  const shapeIds: ShapeId[] = ['stepped-block', 'hole-block', 'inclined-wedge', 'l-bracket'];
+
+  it('prevents bottom dimension labels from overlapping view titles across all 4 shapes and both standards', () => {
+    for (const shapeId of shapeIds) {
+      for (const standard of standards) {
+        const res = generateProjectionSheet(
+          shapeId,
+          SHAPE_CATALOG[shapeId].defaultParams as never,
+          { unit: 'mm', standard },
+        );
+        expect(res.ok).toBe(true);
+        if (!res.ok) continue;
+
+        const svg = renderProjectionSheetSvg(res.sheet, res.layout, {
+          showDimensions: true,
+          showAlignmentGuides: true,
+        });
+
+        const viewBoxMatch = /viewBox="0 0 ([0-9.]+) ([0-9.]+)"/.exec(svg);
+        expect(viewBoxMatch).not.toBeNull();
+        const svgWidth = Number(viewBoxMatch![1]);
+        const svgHeight = Number(viewBoxMatch![2]);
+
+        const viewGroupRegex =
+          /<g data-view="(front|top|side)" transform="translate\(([0-9.-]+), ([0-9.-]+)\)">([\s\S]*?)<\/g>/g;
+        let groupMatch: RegExpExecArray | null;
+        const parsedViews: {
+          view: 'front' | 'top' | 'side';
+          gx: number;
+          gy: number;
+          titleGlobalTop: number;
+          titleGlobalBottom: number;
+          minDimGlobalY: number;
+        }[] = [];
+
+        while ((groupMatch = viewGroupRegex.exec(svg)) !== null) {
+          const viewKey = groupMatch[1] as 'front' | 'top' | 'side';
+          const gx = Number(groupMatch[2]);
+          const gy = Number(groupMatch[3]);
+          const body = groupMatch[4];
+          const viewHeight = res.sheet.views[viewKey].height;
+
+          const titleMatch = /<text data-view-title="[^"]+"[^>]*>/.exec(body);
+          expect(titleMatch).not.toBeNull();
+          const titleY = Number(parseSvgAttr(titleMatch![0], 'y'));
+          const titleFontSize = Number(parseSvgAttr(titleMatch![0], 'font-size'));
+          const titleTop = titleY - titleFontSize * 0.8;
+
+          const textTags = [...body.matchAll(/<text\b[^>]*>/g)].map((m) => m[0]);
+          const dimTexts = textTags.filter((tag) => !tag.includes('data-view-title='));
+
+          let minDimLocalY = Infinity;
+          for (const tag of dimTexts) {
+            const dimY = Number(parseSvgAttr(tag, 'y'));
+            const dimFont = Number(parseSvgAttr(tag, 'font-size'));
+            minDimLocalY = Math.min(minDimLocalY, dimY - dimFont);
+
+            // Any dimension label rendered below the view must stay clear above the view title
+            if (dimY > viewHeight) {
+              const dimBottom = dimY + dimFont * 0.25;
+              expect(titleTop - dimBottom).toBeGreaterThanOrEqual(3.0);
+            }
+          }
+
+          // Title baseline and right/left bounds must fit comfortably inside the SVG viewBox
+          expect(gy + titleY + titleFontSize * 0.25).toBeLessThan(svgHeight - 2);
+          expect(gx).toBeGreaterThan(2);
+          expect(gx + res.sheet.views[viewKey].width).toBeLessThan(svgWidth - 2);
+
+          parsedViews.push({
+            view: viewKey,
+            gx,
+            gy,
+            titleGlobalTop: gy + titleTop,
+            titleGlobalBottom: gy + titleY + titleFontSize * 0.25,
+            minDimGlobalY: gy + minDimLocalY,
+          });
+        }
+
+        expect(parsedViews).toHaveLength(3);
+
+        // Verify Row 0 view titles never collide with Row 1 top dimension annotations
+        const row0Views = parsedViews.filter((v) =>
+          res.layout.placements.some((p) => p.view === v.view && p.gridRow === 0),
+        );
+        const row1Views = parsedViews.filter((v) =>
+          res.layout.placements.some((p) => p.view === v.view && p.gridRow === 1),
+        );
+        const maxRow0TitleBottom = Math.max(...row0Views.map((v) => v.titleGlobalBottom));
+        const minRow1DimTop = Math.min(...row1Views.map((v) => v.minDimGlobalY));
+        expect(minRow1DimTop - maxRow0TitleBottom).toBeGreaterThanOrEqual(5.0);
+
+        // Verify symbol labels stay strictly inside viewBox
+        const symbolLabels = [...svg.matchAll(/<text x="([0-9.-]+)" y="([0-9.-]+)"[^>]*font-size="([0-9.]+)"[^>]*>(?:FIRST-ANGLE|THIRD-ANGLE|ALL DIMENSIONS)/g)];
+        expect(symbolLabels).toHaveLength(2);
+        for (const label of symbolLabels) {
+          const lx = Number(label[1]);
+          const ly = Number(label[2]);
+          expect(lx).toBeGreaterThan(20);
+          expect(lx).toBeLessThan(svgWidth - 20);
+          expect(ly).toBeLessThan(svgHeight - 2);
+        }
+      }
+    }
+  });
+
+  it('keeps symbol and labels inside viewBox even for very shallow depth (depth = 6 mm)', () => {
+    const res = generateProjectionSheet(
+      'stepped-block',
+      { length: 80, height: 50, depth: 6, stepLength: 30, stepHeight: 20 },
+      { unit: 'mm', standard: 'first-angle' },
+    );
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    const svg = renderProjectionSheetSvg(res.sheet, res.layout);
+    const viewBoxMatch = /viewBox="0 0 ([0-9.]+) ([0-9.]+)"/.exec(svg);
+    expect(viewBoxMatch).not.toBeNull();
+    const svgWidth = Number(viewBoxMatch![1]);
+    const svgHeight = Number(viewBoxMatch![2]);
+
+    const bottomNote = /<text x="([0-9.-]+)" y="([0-9.-]+)"[^>]*>ALL DIMENSIONS IN MM<\/text>/.exec(
+      svg,
+    );
+    expect(bottomNote).not.toBeNull();
+    expect(Number(bottomNote![1]) + 20).toBeLessThanOrEqual(svgWidth);
+    expect(Number(bottomNote![2]) + 2).toBeLessThanOrEqual(svgHeight);
   });
 });

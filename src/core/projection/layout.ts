@@ -36,8 +36,8 @@ export function computeProjectionLayout(
   views: Record<ViewType, OrthographicView2D>,
   options: SheetLayoutOptions = {},
 ): ComputedSheetLayout {
-  const margin = options.margin ?? 24;
-  const viewGap = options.viewGap ?? 32;
+  const margin = options.margin ?? 30;
+  const viewGap = options.viewGap ?? 44;
 
   const front = views.front;
   const top = views.top;

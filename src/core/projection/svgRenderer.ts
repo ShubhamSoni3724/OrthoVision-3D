@@ -13,6 +13,79 @@ export interface SvgRenderOptions {
   title?: string;
 }
 
+export const SVG_LAYOUT_CONSTANTS = {
+  dimFontSize: 3.4,
+  dimHorizTextBelowOffset: 3.8,
+  dimHorizTextAboveOffset: -1.5,
+  dimVertTextOffset: 1.4,
+  titleFontSize: 3.8,
+  titleYWithDimensions: 21,
+  titleYWithoutDimensions: 7.5,
+  symbolHalfWidthPadding: 24,
+  symbolBottomPadding: 22,
+} as const;
+
+export interface SvgSheetMetrics {
+  svgWidth: number;
+  svgHeight: number;
+  titleOffsetY: number;
+  symbolCx: number;
+  symbolCy: number;
+  topGuideY: number;
+  botGuideY: number;
+  leftGuideX: number;
+  rightGuideX: number;
+  standardLabel: string;
+}
+
+/**
+ * Computes shared SVG dimensions, title spacing, guide endpoints, and symbol coordinates
+ * used by both standalone SVG export rendering and the React preview component.
+ */
+export function computeSvgSheetMetrics(
+  sheet: ProjectionSheet2D,
+  layout: ComputedSheetLayout,
+  showDimensions: boolean,
+): SvgSheetMetrics {
+  const frontPlace = layout.placements.find((p) => p.view === 'front')!;
+  const topPlace = layout.placements.find((p) => p.view === 'top')!;
+  const sidePlace = layout.placements.find((p) => p.view === 'side')!;
+
+  const frontView = sheet.views.front;
+  const topView = sheet.views.top;
+  const sideView = sheet.views.side;
+
+  const titleOffsetY = showDimensions
+    ? SVG_LAYOUT_CONSTANTS.titleYWithDimensions
+    : SVG_LAYOUT_CONSTANTS.titleYWithoutDimensions;
+
+  const symbolCx = sidePlace.x + Math.max(sideView.width * 0.5, 18);
+  const symbolCy = topPlace.y + Math.max(topView.height * 0.42, 10);
+
+  const svgWidth = Math.max(
+    layout.totalWidth,
+    symbolCx + SVG_LAYOUT_CONSTANTS.symbolHalfWidthPadding,
+  );
+  const svgHeight = Math.max(
+    layout.totalHeight,
+    symbolCy + SVG_LAYOUT_CONSTANTS.symbolBottomPadding,
+  );
+
+  return {
+    svgWidth,
+    svgHeight,
+    titleOffsetY,
+    symbolCx,
+    symbolCy,
+    topGuideY: Math.min(frontPlace.y, topPlace.y),
+    botGuideY: Math.max(frontPlace.y + frontView.height, topPlace.y + topView.height),
+    leftGuideX: frontPlace.x,
+    rightGuideX: sidePlace.x + sideView.width,
+    standardLabel:
+      sheet.standard === 'first-angle' ? 'FIRST-ANGLE PROJECTION' : 'THIRD-ANGLE PROJECTION',
+  };
+}
+
 function escapeXml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -70,12 +143,16 @@ function renderDimensionSvg(dim: DimensionAnnotation2D, viewHeight: number): str
     const dy = -dim.offset;
     const dimY = sy + dy;
     const midX = (sx + ex) * 0.5;
-    const textY = dimY + (dy >= 0 ? 3.8 : -1.5);
+    const textY =
+      dimY +
+      (dy >= 0
+        ? SVG_LAYOUT_CONSTANTS.dimHorizTextBelowOffset
+        : SVG_LAYOUT_CONSTANTS.dimHorizTextAboveOffset);
     return [
       `<line x1="${fmt(sx)}" y1="${fmt(sy)}" x2="${fmt(sx)}" y2="${fmt(dimY + Math.sign(dy) * 1.5)}" stroke="#94a3b8" stroke-width="0.28" />`,
       `<line x1="${fmt(ex)}" y1="${fmt(ey)}" x2="${fmt(ex)}" y2="${fmt(dimY + Math.sign(dy) * 1.5)}" stroke="#94a3b8" stroke-width="0.28" />`,
       `<line x1="${fmt(sx)}" y1="${fmt(dimY)}" x2="${fmt(ex)}" y2="${fmt(dimY)}" stroke="#475569" stroke-width="0.32" />`,
-      `<text x="${fmt(midX)}" y="${fmt(textY)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="3.4" fill="#334155">${escapeXml(dim.label)}</text>`,
+      `<text x="${fmt(midX)}" y="${fmt(textY)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="${SVG_LAYOUT_CONSTANTS.dimFontSize}" fill="#334155">${escapeXml(dim.label)}</text>`,
     ].join('');
   }
 
@@ -84,13 +161,15 @@ function renderDimensionSvg(dim: DimensionAnnotation2D, viewHeight: number): str
   const dimX = sx + dx;
   const midY = (sy + ey) * 0.5;
   const textAnchor = dx < 0 ? 'end' : 'start';
-  const textX = dimX + (dx < 0 ? -1.4 : 1.4);
+  const textX =
+    dimX +
+    (dx < 0 ? -SVG_LAYOUT_CONSTANTS.dimVertTextOffset : SVG_LAYOUT_CONSTANTS.dimVertTextOffset);
 
   return [
     `<line x1="${fmt(sx)}" y1="${fmt(sy)}" x2="${fmt(dimX + Math.sign(dx) * 1.5)}" y2="${fmt(sy)}" stroke="#94a3b8" stroke-width="0.28" />`,
     `<line x1="${fmt(ex)}" y1="${fmt(ey)}" x2="${fmt(dimX + Math.sign(dx) * 1.5)}" y2="${fmt(ey)}" stroke="#94a3b8" stroke-width="0.28" />`,
     `<line x1="${fmt(dimX)}" y1="${fmt(sy)}" x2="${fmt(dimX)}" y2="${fmt(ey)}" stroke="#475569" stroke-width="0.32" />`,
-    `<text x="${fmt(textX)}" y="${fmt(midY + 1.1)}" text-anchor="${textAnchor}" font-family="ui-monospace, monospace" font-size="3.4" fill="#334155">${escapeXml(dim.label)}</text>`,
+    `<text x="${fmt(textX)}" y="${fmt(midY + 1.1)}" text-anchor="${textAnchor}" font-family="ui-monospace, monospace" font-size="${SVG_LAYOUT_CONSTANTS.dimFontSize}" fill="#334155">${escapeXml(dim.label)}</text>`,
   ].join('');
 }
 
@@ -131,18 +210,19 @@ function renderSingleViewGroup(
   x: number,
   y: number,
   showDimensions: boolean,
+  titleOffsetY: number,
 ): string {
   const prims = view.primitives.map((p) => renderPrimitiveSvg(p, view.height)).join('');
   const dims = showDimensions
     ? view.dimensions.map((d) => renderDimensionSvg(d, view.height)).join('')
     : '';
-  const titleY = view.height + (showDimensions ? 16 : 6.5);
+  const titleY = view.height + titleOffsetY;
 
   return [
     `<g data-view="${view.view}" transform="translate(${fmt(x)}, ${fmt(y)})">`,
     prims,
     dims,
-    `<text x="${fmt(view.width * 0.5)}" y="${fmt(titleY)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="3.8" font-weight="600" fill="#0f172a">${escapeXml(view.label.toUpperCase())}</text>`,
+    `<text data-view-title="${view.view}" x="${fmt(view.width * 0.5)}" y="${fmt(titleY)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${SVG_LAYOUT_CONSTANTS.titleFontSize}" font-weight="600" fill="#0f172a">${escapeXml(view.label.toUpperCase())}</text>`,
     `</g>`,
   ].join('');
 }
@@ -158,59 +238,36 @@ export function renderProjectionSheetSvg(
 ): string {
   const showDimensions = options.showDimensions ?? true;
   const showAlignmentGuides = options.showAlignmentGuides ?? true;
-  const extraBottom = showDimensions ? 14 : 6;
-
-  const svgWidth = layout.totalWidth;
-  const svgHeight = layout.totalHeight + extraBottom;
+  const metrics = computeSvgSheetMetrics(sheet, layout, showDimensions);
 
   const frontPlace = layout.placements.find((p) => p.view === 'front')!;
-  const topPlace = layout.placements.find((p) => p.view === 'top')!;
-  const sidePlace = layout.placements.find((p) => p.view === 'side')!;
-
   const frontView = sheet.views.front;
-  const topView = sheet.views.top;
-  const sideView = sheet.views.side;
 
   const guides: string[] = [];
   if (showAlignmentGuides) {
-    // Vertical projectors between Front & Top
-    const topY = Math.min(frontPlace.y, topPlace.y);
-    const botY = Math.max(frontPlace.y + frontView.height, topPlace.y + topView.height);
     guides.push(
-      `<line x1="${fmt(frontPlace.x)}" y1="${fmt(topY)}" x2="${fmt(frontPlace.x)}" y2="${fmt(botY)}" stroke="#cbd5e1" stroke-width="0.25" stroke-dasharray="1.5 1.5" />`,
-      `<line x1="${fmt(frontPlace.x + frontView.width)}" y1="${fmt(topY)}" x2="${fmt(frontPlace.x + frontView.width)}" y2="${fmt(botY)}" stroke="#cbd5e1" stroke-width="0.25" stroke-dasharray="1.5 1.5" />`,
-    );
-
-    // Horizontal projectors between Front & Side
-    const leftX = frontPlace.x;
-    const rightX = sidePlace.x + sideView.width;
-    guides.push(
-      `<line x1="${fmt(leftX)}" y1="${fmt(frontPlace.y)}" x2="${fmt(rightX)}" y2="${fmt(frontPlace.y)}" stroke="#cbd5e1" stroke-width="0.25" stroke-dasharray="1.5 1.5" />`,
-      `<line x1="${fmt(leftX)}" y1="${fmt(frontPlace.y + frontView.height)}" x2="${fmt(rightX)}" y2="${fmt(frontPlace.y + frontView.height)}" stroke="#cbd5e1" stroke-width="0.25" stroke-dasharray="1.5 1.5" />`,
+      `<line x1="${fmt(frontPlace.x)}" y1="${fmt(metrics.topGuideY)}" x2="${fmt(frontPlace.x)}" y2="${fmt(metrics.botGuideY)}" stroke="#cbd5e1" stroke-width="0.25" stroke-dasharray="1.5 1.5" />`,
+      `<line x1="${fmt(frontPlace.x + frontView.width)}" y1="${fmt(metrics.topGuideY)}" x2="${fmt(frontPlace.x + frontView.width)}" y2="${fmt(metrics.botGuideY)}" stroke="#cbd5e1" stroke-width="0.25" stroke-dasharray="1.5 1.5" />`,
+      `<line x1="${fmt(metrics.leftGuideX)}" y1="${fmt(frontPlace.y)}" x2="${fmt(metrics.rightGuideX)}" y2="${fmt(frontPlace.y)}" stroke="#cbd5e1" stroke-width="0.25" stroke-dasharray="1.5 1.5" />`,
+      `<line x1="${fmt(metrics.leftGuideX)}" y1="${fmt(frontPlace.y + frontView.height)}" x2="${fmt(metrics.rightGuideX)}" y2="${fmt(frontPlace.y + frontView.height)}" stroke="#cbd5e1" stroke-width="0.25" stroke-dasharray="1.5 1.5" />`,
     );
   }
 
   const viewsSvg = layout.placements
-    .map((p) => renderSingleViewGroup(sheet.views[p.view], p.x, p.y, showDimensions))
+    .map((p) =>
+      renderSingleViewGroup(sheet.views[p.view], p.x, p.y, showDimensions, metrics.titleOffsetY),
+    )
     .join('');
 
-  // Symbol & Standard badge placed in the empty quadrant (same row as Top, same col as Side)
-  const symbolBoxX = sidePlace.x;
-  const symbolBoxY = topPlace.y;
-  const symbolCx = symbolBoxX + Math.max(sideView.width * 0.5, 16);
-  const symbolCy = symbolBoxY + Math.max(topView.height * 0.45, 10);
-  const standardLabel =
-    sheet.standard === 'first-angle' ? 'FIRST-ANGLE PROJECTION' : 'THIRD-ANGLE PROJECTION';
-
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(svgWidth)} ${fmt(svgHeight)}" width="100%" role="img" aria-label="${escapeXml(options.title ?? standardLabel)}">`,
-    `<rect x="0" y="0" width="${fmt(svgWidth)}" height="${fmt(svgHeight)}" fill="#ffffff" />`,
-    `<rect x="2" y="2" width="${fmt(svgWidth - 4)}" height="${fmt(svgHeight - 4)}" fill="none" stroke="#94a3b8" stroke-width="0.4" />`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(metrics.svgWidth)} ${fmt(metrics.svgHeight)}" width="100%" role="img" aria-label="${escapeXml(options.title ?? metrics.standardLabel)}">`,
+    `<rect x="0" y="0" width="${fmt(metrics.svgWidth)}" height="${fmt(metrics.svgHeight)}" fill="#ffffff" />`,
+    `<rect x="2" y="2" width="${fmt(metrics.svgWidth - 4)}" height="${fmt(metrics.svgHeight - 4)}" fill="none" stroke="#94a3b8" stroke-width="0.4" />`,
     guides.join(''),
     viewsSvg,
-    renderProjectionSymbolSvg(sheet.standard, symbolCx, symbolCy),
-    `<text x="${fmt(symbolCx)}" y="${fmt(symbolCy + 11)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="3.1" font-weight="600" fill="#475569">${standardLabel}</text>`,
-    `<text x="${fmt(symbolCx)}" y="${fmt(symbolCy + 15.5)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="2.9" fill="#64748b">ALL DIMENSIONS IN MM</text>`,
+    renderProjectionSymbolSvg(sheet.standard, metrics.symbolCx, metrics.symbolCy),
+    `<text x="${fmt(metrics.symbolCx)}" y="${fmt(metrics.symbolCy + 11)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="3.1" font-weight="600" fill="#475569">${metrics.standardLabel}</text>`,
+    `<text x="${fmt(metrics.symbolCx)}" y="${fmt(metrics.symbolCy + 15.5)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="2.9" fill="#64748b">ALL DIMENSIONS IN MM</text>`,
     `</svg>`,
   ].join('');
 }

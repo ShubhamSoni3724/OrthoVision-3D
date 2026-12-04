@@ -27,9 +27,9 @@ Awaiting user review and approval before beginning **Milestone 4 — Interactive
   - Implemented collinear edge merging, duplicate removal, and hidden-over-visible interval clipping (`src/core/projection/dedupe.ts`).
   - Implemented aligned First-Angle (default) and Third-Angle view placement (`src/core/projection/layout.ts`).
   - Implemented analytical 2D orthographic view projectors for all 4 MVP shapes (`src/core/projection/shapes/*.ts`) generating `visible`, `hidden` (dashed), `centerline`, `Circle2D`, and millimetre dimension annotations directly from underlying shape definitions—completely independent of React and Three.js.
-  - Implemented standalone pure-TS SVG sheet renderer with ISO 5456-2 projection symbols (`src/core/projection/svgRenderer.ts`).
+  - Implemented standalone pure-TS SVG sheet renderer with ISO 5456-2 projection symbols (`src/core/projection/svgRenderer.ts`) and shared layout metrics (`computeSvgSheetMetrics`) preventing dimension-to-title overlap, cross-row collision, and viewBox clipping across both First-Angle and Third-Angle standards.
   - Built reusable React SVG preview (`src/features/projections/ProjectionSheetSvg.tsx`) and live interactive projection controls in `src/features/projections/ProjectionsStep.tsx`.
-  - Added 10 coordinate-verified unit tests in `src/tests/milestone3-projection.test.ts` covering all 4 shapes, all 3 views, all 3 hole axes, First-Angle vs. Third-Angle visibility & layout, overlapping edge clipping, `cm -> mm` normalization, invalid dimension handling, and SVG output.
+  - Added 12 coordinate-verified and SVG layout regression tests in `src/tests/milestone3-projection.test.ts` covering all 4 shapes, all 3 views, all 3 hole axes, First-Angle vs. Third-Angle visibility & layout, overlapping edge clipping, `cm -> mm` normalization, invalid dimension handling, and label/viewBox containment.
   - Updated `docs/ARCHITECTURE.md`, `README.md`, and `PROJECT_STATUS.md`.
 
 ---
@@ -68,7 +68,7 @@ Awaiting user review and approval before beginning **Milestone 4 — Interactive
 
 - `npm run typecheck` (`tsc -b --noEmit`) — Passed (`EXIT: 0`)
 - `npm run lint` (`eslint .`) — Passed (`EXIT: 0`)
-- `npm run test` (`vitest run`) — Passed (`3` files, `29` tests total: `7` in `milestone1-contracts.test.ts`, `12` in `milestone2-geometry.test.ts`, `10` in `milestone3-projection.test.ts`)
+- `npm run test` (`vitest run`) — Passed (`3` files, `31` tests total: `7` in `milestone1-contracts.test.ts`, `12` in `milestone2-geometry.test.ts`, `12` in `milestone3-projection.test.ts`)
 - `npm run build` (`tsc -b && vite build`) — Passed (`EXIT: 0`)
 
 ---
